@@ -4,122 +4,109 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Wasser – Quelle des Lebens</title>
-    <link rel="stylesheet" href="./style/style.css">
+    <link rel="stylesheet" href="style/style.css">
+    <script src="./script/script.js" defer></script>
 </head>
 <body>
+    <div class="progress" aria-hidden="true"></div>
+    <div class="waterlevel" aria-hidden="true"></div>
 
-    <header class="navbar">
-        <div class="logo">H₂O</div>
+    <header class="topbar">
+        <a class="logo" href="#top">H₂O</a>
         <nav>
             <a href="#bedeutung">Bedeutung</a>
             <a href="#fakten">Fakten</a>
-            <a href="#nutzung">Sinnvolle Nutzung</a>
+            <a href="#nutzung">Nutzung</a>
+            <a href="#ki">KI</a>
             <a href="#tipps">Spartipps</a>
         </nav>
     </header>
 
-    <section class="hero">
-        <div class="hero-content">
-            <h1>Wasser: Die Quelle allen Lebens</h1>
-            <p>Ohne Wasser existiert kein Leben auf der Erde. Entdecke, wie wertvoll diese Ressource ist und wie wir sie nachhaltig nutzen können.</p>
-            <a href="#bedeutung" class="btn">Mehr erfahren</a>
+    <section class="hero" id="top">
+        <span class="drop d1" data-speed="0.25"></span>
+        <span class="drop d2" data-speed="0.5"></span>
+        <span class="drop d3" data-speed="0.15"></span>
+        <div class="hero-text" data-speed="-0.12">
+            <h1>Wasser.<br>Ohne geht nichts.</h1>
+            <p>Kein Leben ohne Wasser. Scrolle runter und sieh, wie viel davon wir wirklich haben – und was wir daraus machen.</p>
         </div>
     </section>
 
-    <main>
-        <section id="bedeutung" class="container section-padding">
-            <h2>Warum Wasser unverzichtbar ist</h2>
-            <p class="intro-text">Wasser bedeckt rund 71 % der Erdoberfläche und macht etwa 60 % des menschlichen Körpers aus. Es reguliert unser Klima, transportiert Nährstoffe und ist Lebensraum für Millionen von Arten.</p>
-            
-            <div class="grid-3">
-                <div class="card">
-                    <h3>Der menschliche Körper</h3>
-                    <p>Unser Gehirn besteht zu etwa 75 % aus Wasser. Schon ein Flüssigkeitsverlust von 2 % führt zu Konzentrationsschwäche und Müdigkeit. Ein Mensch überlebt ohne Wasser nur etwa drei Tage.</p>
-                </div>
-                <div class="card">
-                    <h3>Ökosystem & Klima</h3>
-                    <p>Ozeane speichern enorme Mengen an Wärme und CO₂. Der globale Wasserkreislauf sorgt durch Verdunstung und Niederschlag für fruchtbare Böden und Trinkwasser.</p>
-                </div>
-                <div class="card">
-                    <h3>Wirtschaft & Energie</h3>
-                    <p>Ob in der Landwirtschaft, der Industrie oder als erneuerbare Energiequelle in Wasserkraftwerken – ohne Wasser steht unsere moderne Gesellschaft still.</p>
-                </div>
+    <section id="bedeutung" class="story">
+        <div class="story-pin">
+            <div class="story-big" id="storyBig">71 %</div>
+            <div class="story-steps">
+                <p class="step" data-big="71 %"><strong>der Erdoberfläche</strong> sind von Wasser bedeckt. Es reguliert unser Klima, transportiert Nährstoffe und ist Lebensraum für Millionen Arten.</p>
+                <p class="step" data-big="60 %"><strong>des menschlichen Körpers</strong> bestehen aus Wasser. Unser Gehirn sogar zu etwa 75 %. Schon 2 % Flüssigkeitsverlust machen müde und unkonzentriert.</p>
+                <p class="step" data-big="3 Tage"><strong>so lange</strong> überlebt ein Mensch ohne Wasser. Auch Landwirtschaft, Industrie und Wasserkraft stehen ohne Wasser still.</p>
             </div>
-        </section>
+        </div>
+    </section>
 
-        <section id="fakten" class="stats-banner">
-            <div class="container grid-3">
-                <div class="stat-item">
-                    <span class="stat-number">2,5 %</span>
-                    <p>des weltweiten Wassers ist Süßwasser – der Rest ist Salzwasser in den Meeren.</p>
-                </div>
-                <div class="stat-item">
-                    <span class="stat-number">0,3 %</span>
-                    <p>des gesamten Wassers ist für uns direkt als Trinkwasser zugänglich.</p>
-                </div>
-                <div class="stat-item">
-                    <span class="stat-number">120 L</span>
-                    <p>verbraucht eine Person in Mitteleuropa durchschnittlich pro Tag direkt im Haushalt.</p>
-                </div>
+    <section id="fakten" class="hscroll">
+        <div class="hscroll-sticky">
+            <h2>Wie viel Wasser bleibt für uns?</h2>
+            <div class="hscroll-track">
+                <div class="fact"><span class="num" data-count="2.5" data-suffix=" %">2,5 %</span><p>des weltweiten Wassers ist Süßwasser. Der Rest ist Salzwasser in den Meeren.</p></div>
+                <div class="fact"><span class="num" data-count="0.3" data-suffix=" %">0,3 %</span><p>des gesamten Wassers ist für uns direkt als Trinkwasser zugänglich.</p></div>
+                <div class="fact"><span class="num" data-count="120" data-suffix=" L">120 L</span><p>verbraucht eine Person in Mitteleuropa im Schnitt pro Tag direkt im Haushalt.</p></div>
+                <div class="fact"><span class="num" data-count="15000" data-suffix=" L">15.000 L</span><p>stecken in einem Kilogramm Rindfleisch. Eine Baumwolljeans braucht rund 8.000 L.</p></div>
             </div>
-        </section>
+        </div>
+    </section>
 
-        <section id="nutzung" class="container section-padding">
-            <h2>Wie man Wasser optimal nutzt</h2>
-            <p class="intro-text">Sinnvolle Wassernutzung bedeutet nicht nur Verzicht, sondern vor allem Effizienz und Kreislaufdenken.</p>
+    <section id="nutzung" class="use">
+        <h2 class="reveal">Wasser klug nutzen</h2>
+        <p class="lead reveal">Sinnvolle Nutzung heißt nicht Verzicht, sondern Effizienz und Kreislaufdenken.</p>
 
-            <div class="feature-list">
-                <div class="feature-row">
-                    <div class="feature-text">
-                        <h3>1. Trinkwasserqualität schätzen</h3>
-                        <p>In vielen Regionen kommt Wasser in bester Qualität direkt aus der Leitung. Wer Leitungswasser statt Flaschenwasser trinkt, spart nicht nur Geld, sondern vermeidet auch Plastikmüll und CO₂ durch Transportwege.</p>
-                    </div>
-                </div>
+        <article class="use-row reveal">
+            <h3>Leitungswasser trinken</h3>
+            <p>In vielen Regionen kommt Wasser in bester Qualität aus der Leitung. Wer es statt Flaschenwasser trinkt, spart Geld, Plastikmüll und CO₂ durch Transportwege.</p>
+        </article>
+        <article class="use-row right reveal">
+            <h3>Regenwasser sammeln</h3>
+            <p>Regenwasser ist kalkarm und ideal zum Gießen. Mit Regentonne oder Zisterne ersetzt du Trinkwasser im Garten und sogar bei der Toilettenspülung.</p>
+        </article>
+        <article class="use-row reveal">
+            <h3>Virtuelles Wasser beachten</h3>
+            <p>Das meiste Wasser verbrauchen wir unsichtbar: in Lebensmitteln und Kleidung. Bewusster Konsum schont globale Wasserreserven am stärksten.</p>
+        </article>
+    </section>
 
-                <div class="feature-row">
-                    <div class="feature-text">
-                        <h3>2. Regenwasser sammeln & nutzen</h3>
-                        <p>Regenwasser ist weich (kalkarm) und ideal zum Gießen von Pflanzen. Mit Zisternen oder Regentonnen lässt sich wertvolles Trinkwasser im Garten und sogar für die Toilettenspülung ersetzen.</p>
-                    </div>
-                </div>
+    <section id="ki" class="ai">
+        <div class="ai-inner">
+            <h2 class="reveal">KI und Wasser</h2>
+            <p class="lead reveal">KI kann Wasser schützen: Sie erkennt Lecks in Leitungen, sagt Dürren voraus und steuert Bewässerung. Sie braucht aber selbst Wasser, denn Rechenzentren werden damit gekühlt. Deshalb zählt auch hier jeder Liter.</p>
 
-                <div class="feature-row">
-                    <div class="feature-text">
-                        <h3>3. Virtuelles Wasser beachten</h3>
-                        <p>Für die Herstellung eines Kilogramms Rindfleisch werden rund 15.000 Liter Wasser benötigt, für eine Baumwolljeans etwa 8.000 Liter. Ein bewusster Konsum von Lebensmitteln und Kleidung schont globale Wasserreserven am stärksten.</p>
-                    </div>
-                </div>
+            <div class="coach reveal">
+                <h3>Dein Wasser-Coach</h3>
+                <label>Duschdauer: <output id="minOut">8</output> Minuten
+                    <input type="range" id="min" min="1" max="20" value="8">
+                </label>
+                <label>Vollbäder pro Woche: <output id="bathOut">1</output>
+                    <input type="range" id="bath" min="0" max="7" value="1">
+                </label>
+                <label>Rindfleisch-Mahlzeiten pro Woche: <output id="beefOut">3</output>
+                    <input type="range" id="beef" min="0" max="14" value="3">
+                </label>
+                <p class="coach-result" id="coachResult" aria-live="polite"></p>
             </div>
-        </section>
+        </div>
+    </section>
 
-        <section id="tipps" class="tips-section section-padding">
-            <div class="container">
-                <h2>Alltagstipps zum Wassersparen</h2>
-                <div class="grid-2">
-                    <div class="tip-box">
-                        <h4>Duschen statt Baden</h4>
-                        <p>Ein Vollbad verbraucht ca. 150 Liter Wasser, eine 5-minütige Dusche mit Sparduschkopf nur etwa 40 bis 50 Liter.</p>
-                    </div>
-                    <div class="tip-box">
-                        <h4>Wasserhahn zudrehen</h4>
-                        <p>Beim Zähneputzen oder Einseifen den Hahn abzudrehen spart pro Vorgang bis zu 15 Liter Trinkwasser.</p>
-                    </div>
-                    <div class="tip-box">
-                        <h4>Maschinen voll beladen</h4>
-                        <p>Waschmaschine und Geschirrspüler immer erst einschalten, wenn sie komplett voll sind, und das Eco-Programm wählen.</p>
-                    </div>
-                    <div class="tip-box">
-                        <h4>Morgens oder abends gießen</h4>
-                        <p>Pflanzen im Garten sollten nicht in der Mittagshitze gegossen werden, da sonst ein Großteil des Wassers ungenutzt verdunstet.</p>
-                    </div>
-                </div>
-            </div>
-        </section>
-    </main>
+    <section id="tipps" class="tips">
+        <h2 class="reveal">Tipps für jeden Tag</h2>
+        <div class="tip reveal"><h3>Duschen statt Baden</h3><p>Ein Vollbad braucht ca. 150 Liter, eine 5-Minuten-Dusche mit Sparduschkopf nur 40 bis 50.</p></div>
+        <div class="tip reveal"><h3>Wasserhahn zudrehen</h3><p>Beim Zähneputzen oder Einseifen sparst du pro Vorgang bis zu 15 Liter.</p></div>
+        <div class="tip reveal"><h3>Maschinen voll beladen</h3><p>Waschmaschine und Geschirrspüler erst starten, wenn sie voll sind, und das Eco-Programm wählen.</p></div>
+        <div class="tip reveal"><h3>Morgens oder abends gießen</h3><p>In der Mittagshitze verdunstet ein Großteil des Wassers, bevor die Pflanzen etwas davon haben.</p></div>
+    </section>
 
     <footer>
         <p>Gestaltet für einen bewussten Umgang mit unserer wichtigsten Ressource.</p>
+        <p>Gruppe: [Namen eintragen]</p>
     </footer>
 
+    <script src="script.js"></script>
 </body>
 </html>
