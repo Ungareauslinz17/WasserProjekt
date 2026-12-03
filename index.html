@@ -9,104 +9,428 @@
 </head>
 <body>
     <div class="progress" aria-hidden="true"></div>
+    <div class="bgshift" aria-hidden="true"></div>
     <div class="waterlevel" aria-hidden="true"></div>
+    <div class="bubbles" id="bubbles" aria-hidden="true"></div>
 
     <header class="topbar">
-        <a class="logo" href="#top">H₂O</a>
-        <nav>
+        <a class="logo" href="#top" id="logo">H₂O</a>
+        <nav id="nav" aria-label="Kapitel">
+            <a href="#top">Start</a>
+            <a href="#ohne">Ohne Wasser</a>
             <a href="#bedeutung">Bedeutung</a>
+            <a href="#erde">Erde</a>
             <a href="#fakten">Fakten</a>
+            <a href="#spiel">Regenfang</a>
+            <a href="#kreislauf">Kreislauf</a>
             <a href="#nutzung">Nutzung</a>
+            <a href="#vergleich">Duell</a>
             <a href="#ki">KI</a>
             <a href="#tipps">Spartipps</a>
         </nav>
     </header>
 
-    <section class="hero" id="top">
-        <span class="drop d1" data-speed="0.25"></span>
-        <span class="drop d2" data-speed="0.5"></span>
-        <span class="drop d3" data-speed="0.15"></span>
-        <div class="hero-text" data-speed="-0.12">
-            <h1>Wasser.<br>Ohne geht nichts.</h1>
-            <p>Kein Leben ohne Wasser. Scrolle runter und sieh, wie viel davon wir wirklich haben – und was wir daraus machen.</p>
+    <div class="hud" title="Versteckte Tropfen, die du gefunden hast">
+        <span class="hud-drop" aria-hidden="true"></span>
+        <b id="hudCount">0 / 8</b>
+    </div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <main class="hwrap">
+        <div class="htrack" id="track">
+
+            <!-- 1 START -->
+            <section class="panel hero" id="top">
+                <span class="drop d1" data-speed="0.25"></span>
+                <span class="drop d2" data-speed="0.5"></span>
+                <span class="drop d3" data-speed="0.15"></span>
+                <div class="hero-text" data-speed="-0.12">
+                    <p class="kicker">Eine Reise nach rechts</p>
+                    <h1>Wasser.<br>Ohne geht nichts.</h1>
+                    <p class="hero-p">Kein Leben ohne Wasser. Scrolle weiter, die Seite wandert nach rechts, und sieh, wie viel davon wir wirklich haben und was wir daraus machen.</p>
+                    <p class="hint">Scrolle <span class="arrow">→</span></p>
+                </div>
+                <div class="mol-box">
+                    <canvas id="mol" aria-label="Drehbares 3D-Modell eines Wassermoleküls"></canvas>
+                    <p class="mol-cap" id="molCap">Zieh am Molekül und dreh es. Klick für einen Fakt.</p>
+                </div>
+                <button class="secret-drop" data-id="1" style="left:47%;top:86%" aria-label="Versteckter Tropfen"></button>
+            </section>
+
+            <!-- 2 WELT OHNE WASSER (LINZ) -->
+            <section class="panel ohne" id="ohne">
+                <div class="scene" id="scene">
+                    <div class="sky"></div>
+                    <div class="dusts" aria-hidden="true">
+                        <span style="top:38%;animation-duration:9s;animation-delay:0s"></span>
+                        <span style="top:52%;animation-duration:12s;animation-delay:-3s"></span>
+                        <span style="top:61%;animation-duration:8s;animation-delay:-5s"></span>
+                        <span style="top:45%;animation-duration:14s;animation-delay:-8s"></span>
+                        <span style="top:70%;animation-duration:10s;animation-delay:-2s"></span>
+                        <span style="top:57%;animation-duration:16s;animation-delay:-11s"></span>
+                        <span style="top:80%;animation-duration:11s;animation-delay:-6s"></span>
+                        <span style="top:66%;animation-duration:13s;animation-delay:-9s"></span>
+                    </div>
+                    <svg viewBox="0 0 1200 520" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Stilisierte Skyline von Linz an der Donau">
+                        <defs>
+                            <linearGradient id="wg" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0" stop-color="#3aa0c8"/>
+                                <stop offset="1" stop-color="#17678c"/>
+                            </linearGradient>
+                        </defs>
+
+                        <circle class="sun" cx="1010" cy="120" r="48"/>
+
+                        <path class="hill2" d="M-1500 400 H0 C150 330 300 360 450 380 C600 340 800 330 1000 370 C1100 350 1160 360 1200 370 H2700 V470 H-1500Z"/>
+                        <path class="hill" d="M-1500 400 H0 C70 340 150 255 255 245 C345 240 410 310 480 380 V470 H-1500Z"/>
+
+                        <g id="city"></g>
+
+                        <!-- Pöstlingbergkirche -->
+                        <g class="lm" data-lm="post" tabindex="0" role="button" aria-label="Pöstlingbergkirche">
+                            <rect class="wall" x="232" y="208" width="48" height="38"/>
+                            <rect class="wall" x="226" y="178" width="14" height="68"/>
+                            <rect class="wall" x="272" y="178" width="14" height="68"/>
+                            <path class="roof" d="M224 178 L233 156 L242 178Z"/>
+                            <path class="roof" d="M270 178 L279 156 L288 178Z"/>
+                            <path class="roof" d="M240 208 A16 16 0 0 1 272 208Z"/>
+                        </g>
+
+                        <!-- Neuer Dom -->
+                        <g class="lm" data-lm="dom" tabindex="0" role="button" aria-label="Neuer Dom">
+                            <rect class="wall2" x="650" y="318" width="64" height="102"/>
+                            <rect class="wall2" x="671" y="238" width="22" height="82"/>
+                            <path class="wall2" d="M671 238 L682 140 L693 238Z"/>
+                            <path class="wall2" d="M681 124h2v20h-2z M675 132h14v2h-14z"/>
+                            <rect class="roof" x="650" y="312" width="64" height="8"/>
+                        </g>
+
+                        <!-- Lentos -->
+                        <g class="lm" data-lm="lentos" tabindex="0" role="button" aria-label="Lentos Kunstmuseum">
+                            <rect x="740" y="388" width="130" height="32" fill="#efe8d8"/>
+                            <rect x="744" y="396" width="122" height="8" fill="#3b6f86"/>
+                        </g>
+
+                        <!-- Ars Electronica Center -->
+                        <g class="lm" data-lm="ars" tabindex="0" role="button" aria-label="Ars Electronica Center">
+                            <rect x="890" y="345" width="110" height="75" fill="#10364b"/>
+                            <g class="led" style="opacity:var(--glow)">
+                                <rect x="894" y="356" width="102" height="5" fill="#5fd4d6"/>
+                                <rect x="894" y="368" width="102" height="5" fill="#b388ff"/>
+                                <rect x="894" y="380" width="102" height="5" fill="#ff7ab6"/>
+                                <rect x="894" y="392" width="102" height="5" fill="#ffd166"/>
+                                <rect x="894" y="404" width="102" height="5" fill="#5fd4d6"/>
+                            </g>
+                        </g>
+
+                        <!-- voestalpine -->
+                        <g class="lm" data-lm="voest" tabindex="0" role="button" aria-label="voestalpine Stahlwerk">
+                            <rect class="ind" x="1040" y="362" width="150" height="58"/>
+                            <rect class="ind" x="1052" y="272" width="14" height="92"/>
+                            <rect class="ind" x="1085" y="250" width="14" height="114"/>
+                            <rect class="ind" x="1118" y="288" width="14" height="76"/>
+                            <g style="opacity:var(--smoke)">
+                                <circle class="puff" cx="1059" cy="258" r="12"/>
+                                <circle class="puff p2" cx="1092" cy="234" r="16"/>
+                                <circle class="puff p3" cx="1125" cy="272" r="11"/>
+                            </g>
+                        </g>
+
+                        <!-- Fluss -->
+                        <rect class="bed" x="-1500" y="420" width="4200" height="40"/>
+                        <rect class="water" x="-1500" y="420" width="4200" height="40" fill="url(#wg)"/>
+                        <g class="waves" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".45">
+                            <path d="M120 432 q20 -6 40 0 t40 0"/>
+                            <path d="M420 444 q20 -6 40 0 t40 0"/>
+                            <path d="M760 434 q20 -6 40 0 t40 0"/>
+                            <path d="M1010 446 q20 -6 40 0 t40 0"/>
+                        </g>
+
+                        <!-- Nibelungenbrücke -->
+                        <g class="lm" data-lm="bruecke" tabindex="0" role="button" aria-label="Nibelungenbrücke">
+                            <path d="M360 419 Q475 330 590 419" fill="none" stroke="#c9d3d6" stroke-width="7"/>
+                            <path d="M400 394V419 M440 378V419 M475 375V419 M510 378V419 M550 394V419" stroke="#c9d3d6" stroke-width="2.5"/>
+                            <rect x="330" y="417" width="290" height="9" fill="#aeb9bd"/>
+                            <rect x="355" y="426" width="10" height="34" fill="#8e9a9e"/>
+                            <rect x="585" y="426" width="10" height="34" fill="#8e9a9e"/>
+                        </g>
+
+                        <!-- Boden -->
+                        <rect class="ground" x="-1500" y="458" width="4200" height="200"/>
+                        <g class="cracks" fill="none" stroke="#2b1a0d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M80 470 l18 12 l-6 14 M200 465 l-14 16 l10 18 M340 474 l20 10 l14 -10 M520 468 l-10 20 M640 472 l22 8 l8 14 M780 466 l-16 14 l12 16 M900 474 l18 12 M1040 468 l-12 18 l14 10"/>
+                            <path d="M120 440 l14 -8 l12 6 M420 436 l16 6 l-8 10 M700 440 l-14 8 M980 438 l14 -6 l10 8 M250 444 l10 8 M840 446 l-12 6"/>
+                        </g>
+
+                        <!-- Bäume -->
+                        <g class="trees">
+                            <rect class="trunk" x="67" y="452" width="6" height="30"/><circle class="leaf" cx="70" cy="438" r="24"/>
+                            <rect class="trunk" x="207" y="458" width="6" height="30"/><circle class="leaf" cx="210" cy="444" r="20"/>
+                            <rect class="trunk" x="637" y="456" width="6" height="30"/><circle class="leaf" cx="640" cy="442" r="22"/>
+                            <rect class="trunk" x="797" y="458" width="6" height="30"/><circle class="leaf" cx="800" cy="443" r="24"/>
+                            <rect class="trunk" x="947" y="456" width="6" height="30"/><circle class="leaf" cx="950" cy="441" r="21"/>
+                            <rect class="trunk" x="1097" y="458" width="6" height="30"/><circle class="leaf" cx="1100" cy="444" r="23"/>
+                        </g>
+                    </svg>
+                </div>
+
+                <div class="ohne-ui">
+                    <h2>Eine Welt ohne Wasser</h2>
+                    <p class="ohne-p">Gedankenexperiment: Wie sähe Linz aus, wenn das Wasser verschwindet? Zieh den Regler.</p>
+                    <label class="slider-label" for="days">Ohne Wasser seit: <output id="daysOut">Heute</output></label>
+                    <input type="range" id="days" min="0" max="30" value="0">
+                    <p class="stage" id="stageText" aria-live="polite"></p>
+                </div>
+                <div class="lm-info" id="lmInfo" aria-live="polite">
+                    <strong>Tippe auf Wahrzeichen</strong>
+                    <span>Pöstlingberg, Dom, Brücke, Lentos, Ars Electronica Center und das Stahlwerk verraten dir, was Wasser für Linz bedeutet.</span>
+                </div>
+                <button class="secret-drop" data-id="2" style="left:57%;top:22%" aria-label="Versteckter Tropfen"></button>
+            </section>
+
+            <!-- 3 BEDEUTUNG -->
+            <section class="panel story" id="bedeutung">
+                <div class="story-big" id="storyBig">71 %</div>
+                <div class="story-right">
+                    <div class="chips" role="group" aria-label="Fakt auswählen">
+                        <button class="chip on" data-step="0">Erde</button>
+                        <button class="chip" data-step="1">Körper</button>
+                        <button class="chip" data-step="2">Überleben</button>
+                    </div>
+                    <p class="story-text" id="storyText" aria-live="polite"></p>
+                    <p class="small">Klicke dich durch, oder warte kurz.</p>
+                </div>
+            </section>
+
+            <!-- 4 ERDE (3D-GLOBUS) -->
+            <section class="panel erde" id="erde">
+                <div class="globe-box"><canvas id="globe" aria-label="Drehbarer Globus aus Punkten"></canvas></div>
+                <div class="erde-text">
+                    <h2 class="rv">Wie viel Wasser bleibt für uns?</h2>
+                    <div class="chips modes" role="group" aria-label="Globus-Ansicht">
+                        <button class="chip on" data-mode="0">Alles Wasser</button>
+                        <button class="chip" data-mode="1">Süßwasser</button>
+                        <button class="chip" data-mode="2">Trinkbar</button>
+                    </div>
+                    <p class="globe-text" id="globeText" aria-live="polite"></p>
+                    <p class="small">Dreh den Globus mit Maus oder Finger.</p>
+                </div>
+                <button class="secret-drop" data-id="3" style="left:3%;top:90%" aria-label="Versteckter Tropfen"></button>
+            </section>
+
+            <!-- 5 FAKTEN (3D-FLIP-KARTEN) -->
+            <section class="panel auto fakten" id="fakten">
+                <div class="fakten-head">
+                    <h2 class="rv">Zahlen, die zu denken geben</h2>
+                    <p class="lead rv">Tippe auf eine Karte und dreh sie um.</p>
+                </div>
+                <div class="cards">
+                    <div class="flip tilt" tabindex="0" role="button" aria-pressed="false">
+                        <div class="flip-in">
+                            <div class="face front"><span class="lbl">Süßwasser</span><span class="num" data-count="2.5" data-dec="1" data-suffix=" %">2,5 %</span><small>Tippen zum Umdrehen</small></div>
+                            <div class="face back"><p>des weltweiten Wassers ist Süßwasser. Der Rest ist Salzwasser in den Meeren.</p></div>
+                        </div>
+                    </div>
+                    <div class="flip tilt" tabindex="0" role="button" aria-pressed="false">
+                        <div class="flip-in">
+                            <div class="face front"><span class="lbl">Trinkwasser</span><span class="num" data-count="0.3" data-dec="1" data-suffix=" %">0,3 %</span><small>Tippen zum Umdrehen</small></div>
+                            <div class="face back"><p>des gesamten Wassers ist für uns direkt als Trinkwasser zugänglich.</p></div>
+                        </div>
+                    </div>
+                    <div class="flip tilt" tabindex="0" role="button" aria-pressed="false">
+                        <div class="flip-in">
+                            <div class="face front"><span class="lbl">Pro Kopf und Tag</span><span class="num" data-count="120" data-suffix=" L">120 L</span><small>Tippen zum Umdrehen</small></div>
+                            <div class="face back"><p>verbraucht eine Person in Mitteleuropa im Schnitt pro Tag direkt im Haushalt.</p></div>
+                        </div>
+                    </div>
+                    <div class="flip tilt" tabindex="0" role="button" aria-pressed="false">
+                        <div class="flip-in">
+                            <div class="face front"><span class="lbl">Rindfleisch</span><span class="num" data-count="15000" data-suffix=" L">15.000 L</span><small>Tippen zum Umdrehen</small></div>
+                            <div class="face back"><p>stecken in einem Kilogramm Rindfleisch. Eine Baumwolljeans braucht rund 8.000 L.</p></div>
+                        </div>
+                    </div>
+                    <div class="flip tilt" tabindex="0" role="button" aria-pressed="false">
+                        <div class="flip-in">
+                            <div class="face front"><span class="lbl">Ohne Zugang</span><span class="num" data-count="2.2" data-dec="1" data-suffix=" Mrd.">2,2 Mrd.</span><small>Tippen zum Umdrehen</small></div>
+                            <div class="face back"><p>Menschen hatten laut WHO und UNICEF 2022 keinen Zugang zu sicher verwaltetem Trinkwasser.</p></div>
+                        </div>
+                    </div>
+                    <div class="flip tilt" tabindex="0" role="button" aria-pressed="false">
+                        <div class="flip-in">
+                            <div class="face front"><span class="lbl">Landwirtschaft</span><span class="num" data-count="70" data-suffix=" %">70 %</span><small>Tippen zum Umdrehen</small></div>
+                            <div class="face back"><p>des weltweit entnommenen Süßwassers fließen in die Landwirtschaft.</p></div>
+                        </div>
+                    </div>
+                </div>
+                <button class="secret-drop" data-id="4" style="left:36%;top:92%" aria-label="Versteckter Tropfen"></button>
+            </section>
+
+            <!-- 6 SPIEL: REGENFANG -->
+            <section class="panel spiel" id="spiel">
+                <div class="spiel-text">
+                    <h2 class="rv">Regenfang</h2>
+                    <p class="lead rv">Fang sauberes Regenwasser mit dem Eimer. Braune Tropfen sind verschmutzt: lass sie fallen!</p>
+                    <p class="score">Liter: <b id="gScore">0</b> · Zeit: <b id="gTime">40</b> s · Rekord: <b id="gBest">0</b></p>
+                    <p class="small">Bewege Maus oder Finger über das Spielfeld.</p>
+                </div>
+                <div class="game-box">
+                    <canvas id="game" aria-label="Spiel: Regentropfen mit dem Eimer fangen"></canvas>
+                    <div class="overlay" id="gOverlay">
+                        <p id="gMsg">Bereit für den Regen?</p>
+                        <button class="btn" id="gStart">Start</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 7 KREISLAUF -->
+            <section class="panel kreis" id="kreislauf">
+                <div class="cycle-box">
+                    <svg viewBox="0 0 700 460" id="cycle" role="img" aria-label="Der Wasserkreislauf mit vier anklickbaren Stationen">
+                        <circle cx="90" cy="80" r="34" fill="#ffd166"/>
+                        <g class="rays" stroke="#ffd166" stroke-width="4" stroke-linecap="round">
+                            <path d="M90 28v-14 M90 132v14 M38 80h-14 M142 80h14 M53 43l-10 -10 M127 117l10 10 M53 117l-10 10 M127 43l10 -10"/>
+                        </g>
+                        <rect x="-600" y="372" width="1030" height="200" fill="#1b6f93"/>
+                        <path d="M0 372 Q30 362 60 372 T120 372 T180 372 T240 372 T300 372 T360 372 T430 372" fill="none" stroke="#7fd6e6" stroke-width="3"/>
+                        <path d="M430 460 V310 L520 185 L575 250 L625 205 L700 275 V460Z" fill="#3c6e47"/>
+                        <path d="M505 215 L520 185 L538 212 L520 205Z" fill="#fff"/>
+                        <path class="flow" data-for="4" d="M520 215 C535 290 470 330 430 378" fill="none" stroke="#7fd6e6" stroke-width="6" stroke-linecap="round"/>
+
+                        <path class="flow" data-for="1" d="M170 368 C150 320 190 290 170 240 C160 215 175 200 190 190" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+                        <path class="flow" data-for="1" d="M260 368 C240 330 280 300 262 260" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+                        <path class="flow" data-for="2" d="M200 190 C260 130 320 110 350 112" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+
+                        <g class="cloud" data-for="2" fill="#f4fbfc">
+                            <circle cx="380" cy="110" r="26"/><circle cx="415" cy="95" r="34"/><circle cx="455" cy="110" r="26"/><rect x="380" y="110" width="75" height="26"/>
+                        </g>
+                        <g class="flow rain" data-for="3" stroke="#7fd6e6" stroke-width="4" stroke-linecap="round" fill="none">
+                            <path d="M395 150V250"/><path d="M415 150V270"/><path d="M435 150V240"/><path d="M455 150V260"/>
+                        </g>
+
+                        <g class="hs on" data-k="0" tabindex="0" role="button" aria-label="Station 1: Verdunstung" transform="translate(215,300)"><circle r="17"/><text>1</text></g>
+                        <g class="hs" data-k="1" tabindex="0" role="button" aria-label="Station 2: Wolkenbildung" transform="translate(415,56)"><circle r="17"/><text>2</text></g>
+                        <g class="hs" data-k="2" tabindex="0" role="button" aria-label="Station 3: Niederschlag" transform="translate(345,230)"><circle r="17"/><text>3</text></g>
+                        <g class="hs" data-k="3" tabindex="0" role="button" aria-label="Station 4: Abfluss" transform="translate(485,335)"><circle r="17"/><text>4</text></g>
+                    </svg>
+                </div>
+                <div class="cycle-text">
+                    <h2 class="rv">Der Kreislauf</h2>
+                    <p class="lead rv" id="cycleTitle"></p>
+                    <p class="cycle-p" id="cycleText" aria-live="polite"></p>
+                    <p class="small">Klicke die vier Zahlen im Bild an.</p>
+                </div>
+                <button class="secret-drop" data-id="5" style="left:30%;top:90%" aria-label="Versteckter Tropfen"></button>
+            </section>
+
+            <!-- 8 NUTZUNG (3D-KARTEN) -->
+            <section class="panel auto nutzung" id="nutzung">
+                <div class="nutz-head">
+                    <h2 class="rv">Wasser klug nutzen</h2>
+                    <p class="lead rv">Sinnvolle Nutzung heißt nicht Verzicht, sondern Effizienz und Kreislaufdenken.</p>
+                    <p class="small">Fahr mit der Maus über die Karten.</p>
+                </div>
+                <div class="ucards">
+                    <article class="ucard tilt"><span class="idx">01</span><h3>Leitungswasser trinken</h3><p>In vielen Regionen kommt Wasser in bester Qualität aus der Leitung. Wer es statt Flaschenwasser trinkt, spart Geld, Plastikmüll und CO₂ durch Transportwege.</p></article>
+                    <article class="ucard tilt low"><span class="idx">02</span><h3>Regenwasser sammeln</h3><p>Regenwasser ist kalkarm und ideal zum Gießen. Mit Regentonne oder Zisterne ersetzt du Trinkwasser im Garten und sogar bei der Toilettenspülung.</p></article>
+                    <article class="ucard tilt"><span class="idx">03</span><h3>Virtuelles Wasser beachten</h3><p>Das meiste Wasser verbrauchen wir unsichtbar: in Lebensmitteln und Kleidung. Bewusster Konsum schont globale Wasserreserven am stärksten.</p></article>
+                    <article class="ucard tilt low"><span class="idx">04</span><h3>Grauwasser wiederverwenden</h3><p>Leicht verschmutztes Wasser aus Dusche und Waschbecken lässt sich aufbereiten und zum Beispiel für die Toilettenspülung wiederverwenden.</p></article>
+                </div>
+                <button class="secret-drop" data-id="6" style="left:2%;top:92%" aria-label="Versteckter Tropfen"></button>
+            </section>
+
+            <!-- 9 DUELL -->
+            <section class="panel duel" id="vergleich">
+                <h2 class="rv">Mehr oder weniger?</h2>
+                <p class="lead rv">Wie viel virtuelles Wasser steckt in Dingen des Alltags? Rate, ob B mehr oder weniger braucht als A.</p>
+                <div class="duel-row">
+                    <div class="dcard tilt"><small>A</small><h3 id="dAName"></h3><div class="dval"><span id="dAVal"></span> L</div></div>
+                    <div class="vs">VS</div>
+                    <div class="dcard tilt"><small>B</small><h3 id="dBName"></h3><div class="dval"><span id="dBVal">?</span> L</div></div>
+                </div>
+                <div class="duel-actions">
+                    <button class="btn" id="dMore">B braucht mehr</button>
+                    <button class="btn alt" id="dLess">B braucht weniger</button>
+                </div>
+                <p class="duel-stat" aria-live="polite">Serie: <b id="dStreak">0</b> · Rekord: <b id="dBest">0</b> <span id="dMsg"></span></p>
+                <p class="small">Richtwerte nach gängigen Wasserfußabdruck-Angaben, je nach Quelle unterschiedlich.</p>
+            </section>
+
+            <!-- 10 KI (Leck-Detektiv) -->
+            <section class="panel ai" id="ki">
+                <div class="ai-text">
+                    <h2 class="rv">KI und Wasser</h2>
+                    <p class="lead rv">KI kann Wasser schützen: Sie erkennt Lecks in Leitungen, sagt Dürren voraus und steuert Bewässerung. Sie braucht aber selbst Wasser, denn Rechenzentren werden damit gekühlt. Deshalb zählt auch hier jeder Liter.</p>
+                    <p class="small">Probiere es selbst: Finde die undichten Stellen im Rohrnetz, erst auf eigene Faust, dann mit dem KI-Scan.</p>
+                </div>
+                <div class="leak-box">
+                    <svg viewBox="0 0 600 420" id="pipes" role="group" aria-label="Rohrnetz mit versteckten Lecks">
+                        <g id="pipeLayer"></g>
+                        <rect x="14" y="46" width="48" height="48" rx="6" fill="#0b4f6c"/>
+                        <text x="38" y="75" text-anchor="middle" fill="#e8f6f7" font-size="13" font-weight="700">Quelle</text>
+                        <path d="M124 350h32v26h-32z M120 350l20 -16 l20 16z" fill="#0b4f6c"/>
+                        <path d="M284 350h32v26h-32z M280 350l20 -16 l20 16z" fill="#0b4f6c"/>
+                        <path d="M444 350h32v26h-32z M440 350l20 -16 l20 16z" fill="#0b4f6c"/>
+                        <g id="leakLayer"></g>
+                        <rect class="scanbar" x="-20" y="0" width="14" height="420"/>
+                    </svg>
+                    <div class="leak-ui">
+                        <div class="loss"><span>Wasserverlust</span><div class="loss-track"><i id="lossBar"></i></div></div>
+                        <p>Lecks repariert: <b id="leakCnt">0 / 6</b></p>
+                        <div class="leak-actions">
+                            <button class="btn" id="scanBtn">KI-Scan starten</button>
+                            <button class="btn alt" id="leakReset">Neu starten</button>
+                        </div>
+                        <p class="leak-msg" id="leakMsg" aria-live="polite">Suche tropfende Stellen und klicke sie an.</p>
+                    </div>
+                </div>
+                <button class="secret-drop dark" data-id="7" style="left:48%;top:90%" aria-label="Versteckter Tropfen"></button>
+            </section>
+
+            <!-- 11 TIPPS (3D-WÜRFEL) -->
+            <section class="panel tipps" id="tipps">
+                <div class="tipps-text">
+                    <h2 class="rv">Tipps für jeden Tag</h2>
+                    <p class="lead rv">Dreh den Würfel: Jede Seite verrät einen Spartipp.</p>
+                    <p class="small">Ziehen zum Drehen. Er dreht sich auch von allein.</p>
+                </div>
+                <div class="cube-scene" id="cubeScene">
+                    <div class="cube" id="cube">
+                        <div class="cface f1"><h3>Duschen statt Baden</h3><p>Ein Vollbad braucht ca. 150 Liter, eine 5-Minuten-Dusche mit Sparduschkopf nur 40 bis 50.</p></div>
+                        <div class="cface f2"><h3>Wasserhahn zudrehen</h3><p>Beim Zähneputzen oder Einseifen sparst du pro Vorgang bis zu 15 Liter.</p></div>
+                        <div class="cface f3"><h3>Maschinen voll beladen</h3><p>Waschmaschine und Geschirrspüler erst starten, wenn sie voll sind, und das Eco-Programm wählen.</p></div>
+                        <div class="cface f4"><h3>Morgens oder abends gießen</h3><p>In der Mittagshitze verdunstet ein Großteil des Wassers, bevor die Pflanzen etwas davon haben.</p></div>
+                        <div class="cface f5"><h3>Tropfende Hähne reparieren</h3><p>Ein tropfender Hahn verschwendet über das Jahr mehrere tausend Liter. Eine neue Dichtung kostet fast nichts.</p></div>
+                        <div class="cface f6"><h3>Spartaste nutzen</h3><p>Mit der Stopp-Taste am Spülkasten sparst du bei jeder Spülung ein paar Liter.</p></div>
+                    </div>
+                </div>
+                <button class="secret-drop" data-id="8" style="left:90%;top:14%" aria-label="Versteckter Tropfen"></button>
+            </section>
+
+            <!-- 12 FINALE -->
+            <section class="panel finale" id="finale">
+                <div class="finale-main">
+                    <h2 class="rv">Die Quelle ist erreicht.</h2>
+                    <p class="lead rv">Wasser ist kein Selbstverständnis. Jeder Liter, den wir klug nutzen, bleibt für jemanden übrig.</p>
+                    <div class="finale-actions">
+                        <button class="btn" id="backTop">Zurück zum Anfang</button>
+                        <button class="btn alt" id="resetDrops">Tropfen zurücksetzen</button>
+                    </div>
+                    <p class="secret">Bonus freigeschaltet: Du hast alle Tropfen gefunden! Tippe auf der Tastatur »regen« und lehn dich zurück.</p>
+                    <footer class="foot">
+                        <p>Gestaltet für einen bewussten Umgang mit unserer wichtigsten Ressource.</p>
+                        <p>Gruppe: Jonas, Gabor, Emil</p>
+                    </footer>
+                </div>
+                <div class="finale-coll">
+                    <h3>Gefundene Tropfen</h3>
+                    <p class="small">Acht Tropfen sind auf der Reise versteckt. Jeder verrät dir einen Wasserfakt.</p>
+                    <ol class="collection" id="collection"></ol>
+                </div>
+            </section>
+
         </div>
-    </section>
+    </main>
 
-    <section id="bedeutung" class="story">
-        <div class="story-pin">
-            <div class="story-big" id="storyBig">71 %</div>
-            <div class="story-steps">
-                <p class="step" data-big="71 %"><strong>der Erdoberfläche</strong> sind von Wasser bedeckt. Es reguliert unser Klima, transportiert Nährstoffe und ist Lebensraum für Millionen Arten.</p>
-                <p class="step" data-big="60 %"><strong>des menschlichen Körpers</strong> bestehen aus Wasser. Unser Gehirn sogar zu etwa 75 %. Schon 2 % Flüssigkeitsverlust machen müde und unkonzentriert.</p>
-                <p class="step" data-big="3 Tage"><strong>so lange</strong> überlebt ein Mensch ohne Wasser. Auch Landwirtschaft, Industrie und Wasserkraft stehen ohne Wasser still.</p>
-            </div>
-        </div>
-    </section>
-
-    <section id="fakten" class="hscroll">
-        <div class="hscroll-sticky">
-            <h2>Wie viel Wasser bleibt für uns?</h2>
-            <div class="hscroll-track">
-                <div class="fact"><span class="num" data-count="2.5" data-suffix=" %">2,5 %</span><p>des weltweiten Wassers ist Süßwasser. Der Rest ist Salzwasser in den Meeren.</p></div>
-                <div class="fact"><span class="num" data-count="0.3" data-suffix=" %">0,3 %</span><p>des gesamten Wassers ist für uns direkt als Trinkwasser zugänglich.</p></div>
-                <div class="fact"><span class="num" data-count="120" data-suffix=" L">120 L</span><p>verbraucht eine Person in Mitteleuropa im Schnitt pro Tag direkt im Haushalt.</p></div>
-                <div class="fact"><span class="num" data-count="15000" data-suffix=" L">15.000 L</span><p>stecken in einem Kilogramm Rindfleisch. Eine Baumwolljeans braucht rund 8.000 L.</p></div>
-            </div>
-        </div>
-    </section>
-
-    <section id="nutzung" class="use">
-        <h2 class="reveal">Wasser klug nutzen</h2>
-        <p class="lead reveal">Sinnvolle Nutzung heißt nicht Verzicht, sondern Effizienz und Kreislaufdenken.</p>
-
-        <article class="use-row reveal">
-            <h3>Leitungswasser trinken</h3>
-            <p>In vielen Regionen kommt Wasser in bester Qualität aus der Leitung. Wer es statt Flaschenwasser trinkt, spart Geld, Plastikmüll und CO₂ durch Transportwege.</p>
-        </article>
-        <article class="use-row right reveal">
-            <h3>Regenwasser sammeln</h3>
-            <p>Regenwasser ist kalkarm und ideal zum Gießen. Mit Regentonne oder Zisterne ersetzt du Trinkwasser im Garten und sogar bei der Toilettenspülung.</p>
-        </article>
-        <article class="use-row reveal">
-            <h3>Virtuelles Wasser beachten</h3>
-            <p>Das meiste Wasser verbrauchen wir unsichtbar: in Lebensmitteln und Kleidung. Bewusster Konsum schont globale Wasserreserven am stärksten.</p>
-        </article>
-    </section>
-
-    <section id="ki" class="ai">
-        <div class="ai-inner">
-            <h2 class="reveal">KI und Wasser</h2>
-            <p class="lead reveal">KI kann Wasser schützen: Sie erkennt Lecks in Leitungen, sagt Dürren voraus und steuert Bewässerung. Sie braucht aber selbst Wasser, denn Rechenzentren werden damit gekühlt. Deshalb zählt auch hier jeder Liter.</p>
-
-            <div class="coach reveal">
-                <h3>Dein Wasser-Coach</h3>
-                <label>Duschdauer: <output id="minOut">8</output> Minuten
-                    <input type="range" id="min" min="1" max="20" value="8">
-                </label>
-                <label>Vollbäder pro Woche: <output id="bathOut">1</output>
-                    <input type="range" id="bath" min="0" max="7" value="1">
-                </label>
-                <label>Rindfleisch-Mahlzeiten pro Woche: <output id="beefOut">3</output>
-                    <input type="range" id="beef" min="0" max="14" value="3">
-                </label>
-                <p class="coach-result" id="coachResult" aria-live="polite"></p>
-            </div>
-        </div>
-    </section>
-
-    <section id="tipps" class="tips">
-        <h2 class="reveal">Tipps für jeden Tag</h2>
-        <div class="tip reveal"><h3>Duschen statt Baden</h3><p>Ein Vollbad braucht ca. 150 Liter, eine 5-Minuten-Dusche mit Sparduschkopf nur 40 bis 50.</p></div>
-        <div class="tip reveal"><h3>Wasserhahn zudrehen</h3><p>Beim Zähneputzen oder Einseifen sparst du pro Vorgang bis zu 15 Liter.</p></div>
-        <div class="tip reveal"><h3>Maschinen voll beladen</h3><p>Waschmaschine und Geschirrspüler erst starten, wenn sie voll sind, und das Eco-Programm wählen.</p></div>
-        <div class="tip reveal"><h3>Morgens oder abends gießen</h3><p>In der Mittagshitze verdunstet ein Großteil des Wassers, bevor die Pflanzen etwas davon haben.</p></div>
-    </section>
-
-    <footer>
-        <p>Gestaltet für einen bewussten Umgang mit unserer wichtigsten Ressource.</p>
-        <p>Gruppe: Jonas, Gabor, Emil</p>
-    </footer>
-
-    <script src="script.js"></script>
+    <div class="scroll-space" id="space"></div>
 </body>
 </html>
