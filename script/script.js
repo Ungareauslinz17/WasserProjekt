@@ -8,6 +8,7 @@ const $ = (s, c = document) => c.querySelector(s);
 const $$ = (s, c = document) => [...c.querySelectorAll(s)];
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const lerp = (a, b, t) => a + (b - a) * t;
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const fmt = n => n.toLocaleString('de-DE');
 const store = {
@@ -59,14 +60,213 @@ function dragRotate(el, st, onClick, limitX = true) {
     el.addEventListener('pointercancel', () => { st.drag = false; });
 }
 
+/* ================= Hinweis-Toast ================= */
+const toastEl = $('#toast');
+let toastTimer;
+function say(text, ms = 6500) {
+    toastEl.textContent = text;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), ms);
+}
+
+/* ================= Klang: Web Audio, alles live erzeugt =================
+   Kein Download nötig. Start: mystisch und chemisch (Pad, Glocken, Bläschen).
+   Danach natürlich: Meer, Bach, Regen, Wind, Vögel. */
+const snd = (() => {
+    let ctx = null, master = null, rev = null, noiseBuf = null;
+    let on = false, scene = 'mystic', dry = 0, chordAt = 0, chordI = 0;
+    const L = {}, pads = [], next = {};
+    const CHORDS = {
+        mystic: [[146.83, 220, 261.63, 329.63], [116.54, 174.61, 220, 293.66], [98, 146.83, 174.61, 220], [110, 164.81, 196, 246.94]],
+        bright: [[130.81, 196, 261.63, 329.63], [110, 164.81, 220, 277.18], [87.31, 130.81, 174.61, 261.63], [98, 146.83, 196, 293.66]]
+    };
+    const SCALE = [293.66, 349.23, 392, 440, 523.25, 587.33, 698.46, 880];
+    // Welche Ebenen laufen in welchem Kapitel (0 bis 1)
+    const SCENES = {
+        mystic: { pad: 0.9, fizz: 0.6, bells: 1, bubbles: 1 },
+        city:   { birds: 1, plops: 1 },
+        ocean:  { ocean: 0.95 },
+        stream: { stream: 0.75, plops: 1 },
+        rain:   { rain: 0.85 },
+        forest: { stream: 0.4, wind: 0.12, birds: 1, plops: 1 },
+        ai:     { stream: 0.3, drone: 0.25, pulse: 1 },
+        finale: { ocean: 0.5, pad: 0.6, bells: 0.6, birds: 1 }
+    };
+
+    const src = () => { const s = ctx.createBufferSource(); s.buffer = noiseBuf; s.loop = true; s.start(0, Math.random() * 3); return s; };
+    const filt = (type, f, q = 0.7) => { const x = ctx.createBiquadFilter(); x.type = type; x.frequency.value = f; x.Q.value = q; return x; };
+    const gain = v => { const g = ctx.createGain(); g.gain.value = v; return g; };
+    const lfo = (hz, depth, param) => { const o = ctx.createOscillator(); o.frequency.value = hz; const g = gain(depth); o.connect(g); g.connect(param); o.start(); };
+    const layer = name => { const g = gain(0); g.connect(master); L[name] = g; return g; };
+
+    function init() {
+        if (ctx) return true;
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return false;
+        try { ctx = new AC(); } catch { return false; }
+        master = gain(0);
+        const comp = ctx.createDynamicsCompressor();
+        master.connect(comp); comp.connect(ctx.destination);
+
+        // Hall
+        const len = Math.floor(ctx.sampleRate * 3), ir = ctx.createBuffer(2, len, ctx.sampleRate);
+        for (let c = 0; c < 2; c++) {
+            const d = ir.getChannelData(c);
+            for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.5);
+        }
+        const conv = ctx.createConvolver(); conv.buffer = ir;
+        rev = gain(0.6); rev.connect(conv); conv.connect(master);
+
+        // Rauschen (weich, braun gemischt)
+        const n = ctx.sampleRate * 4; noiseBuf = ctx.createBuffer(1, n, ctx.sampleRate);
+        const nd = noiseBuf.getChannelData(0); let b = 0;
+        for (let i = 0; i < n; i++) { const w = Math.random() * 2 - 1; b = (b + 0.02 * w) / 1.02; nd[i] = clamp(w * 0.3 + b * 3, -1, 1); }
+
+        // Meer
+        { const out = layer('ocean'), lp = filt('lowpass', 520), g = gain(0.55);
+          lfo(0.11, 260, lp.frequency); lfo(0.09, 0.4, g.gain);
+          src().connect(lp); lp.connect(g); g.connect(out);
+          const hi = filt('bandpass', 1800, 0.6), g2 = gain(0.06); lfo(0.09, 0.05, g2.gain);
+          src().connect(hi); hi.connect(g2); g2.connect(out); }
+        // Regen
+        { const out = layer('rain'), hp = filt('highpass', 1000), lp = filt('lowpass', 9000), g = gain(0.3);
+          src().connect(hp); hp.connect(lp); lp.connect(g); g.connect(out);
+          const bp = filt('bandpass', 3500, 0.7), g2 = gain(0.12); src().connect(bp); bp.connect(g2); g2.connect(out); }
+        // Bach
+        { const out = layer('stream'), bp = filt('bandpass', 900, 0.8), g = gain(0.5);
+          lfo(0.4, 300, bp.frequency); src().connect(bp); bp.connect(g); g.connect(out);
+          const bp2 = filt('bandpass', 2400, 2), g2 = gain(0.16); lfo(0.83, 800, bp2.frequency);
+          src().connect(bp2); bp2.connect(g2); g2.connect(out); }
+        // Wind
+        { const out = layer('wind'), bp = filt('bandpass', 380, 0.9), g = gain(0.5);
+          lfo(0.07, 160, bp.frequency); lfo(0.13, 0.3, g.gain);
+          src().connect(bp); bp.connect(g); g.connect(out); }
+        // tiefes Brummen (Trockenheit, Technik)
+        { const out = layer('drone');
+          [73.42, 110].forEach((f, i) => { const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = f;
+              const g = gain(0.22 - i * 0.06); lfo(0.17 + i * 0.05, 0.07, g.gain); o.connect(g); g.connect(out); o.start(); }); }
+        // Labor-Zischen
+        { const out = layer('fizz'), hp = filt('highpass', 6000), g = gain(0.05);
+          lfo(0.3, 0.03, g.gain); src().connect(hp); hp.connect(g); g.connect(out); }
+        // mystisches Pad
+        { const out = layer('pad'), lp = filt('lowpass', 800, 0.5); lfo(0.05, 380, lp.frequency); lp.connect(out);
+          const w = gain(0.5); out.connect(w); w.connect(rev);
+          CHORDS.mystic[0].forEach(f => {
+              const a = ctx.createOscillator(), c = ctx.createOscillator();
+              a.type = 'sawtooth'; c.type = 'triangle'; a.frequency.value = f; c.frequency.value = f; a.detune.value = -7; c.detune.value = 6;
+              const g = gain(0.045); a.connect(g); c.connect(g); g.connect(lp); a.start(); c.start(); pads.push([a, c]);
+          }); }
+        setInterval(tick, 120);
+        document.addEventListener('visibilitychange', () => {
+            if (!ctx) return;
+            if (document.hidden) ctx.suspend(); else if (on) ctx.resume();
+        });
+        return true;
+    }
+
+    // Einzelner Ton mit Hüllkurve, optional gleitend
+    function tone(f, dur, vol, type = 'sine', wet = 0.5, at = 0, f2 = null) {
+        const t = ctx.currentTime + at, o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = type; o.frequency.setValueAtTime(f, t);
+        if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur * 0.8);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(vol, t + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        o.connect(g); g.connect(master);
+        if (wet) { const w = gain(wet); g.connect(w); w.connect(rev); }
+        o.start(t); o.stop(t + dur + 0.05);
+    }
+    // Rauschen mit gleitendem Filter (Wasserrauschen, Welle)
+    function swoosh(dur, f0, f1, vol) {
+        const t = ctx.currentTime, s = src(), bp = filt('bandpass', f0, 1.1), g = gain(0.0001);
+        bp.frequency.setValueAtTime(f0, t); bp.frequency.exponentialRampToValueAtTime(f1, t + dur);
+        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + dur * 0.4); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        s.connect(bp); bp.connect(g); g.connect(master);
+        const w = gain(0.4); g.connect(w); w.connect(rev);
+        s.stop(t + dur + 0.1);
+    }
+
+    // zufällige Ereignisse
+    const bell = () => { const f = pick(SCALE); tone(f, 3.2, 0.1, 'sine', 0.8); tone(f * 2.01, 2.2, 0.035, 'sine', 0.8); tone(f * 3, 1.2, 0.015, 'sine', 0.8); };
+    const bubble = () => { const f = 220 + Math.random() * 260; tone(f, 0.11, 0.05, 'sine', 0.3, 0, f * 2); if (Math.random() < 0.25) tone(1760 + Math.random() * 600, 0.6, 0.025, 'sine', 0.7); };
+    const plop = () => { const f = 500 + Math.random() * 500; tone(f, 0.12, 0.06, 'sine', 0.4, 0, f * 0.45); };
+    const bird = () => { const f = 2200 + Math.random() * 1400, n = 2 + Math.floor(Math.random() * 3); for (let i = 0; i < n; i++) tone(f, 0.09, 0.035, 'sine', 0.25, i * 0.11, f * (i % 2 ? 0.8 : 1.35)); };
+    const pulse = () => tone(pick([330, 392, 494, 587, 659]), 0.18, 0.04, 'triangle', 0.35);
+
+    function changeChord() {
+        const set = CHORDS[scene === 'finale' ? 'bright' : 'mystic'];
+        chordI = (chordI + 1) % set.length;
+        pads.forEach(([a, c], i) => { const f = set[chordI][i]; a.frequency.setTargetAtTime(f, ctx.currentTime, 1.4); c.frequency.setTargetAtTime(f, ctx.currentTime, 1.4); });
+    }
+    function tick() {
+        if (!on || !ctx || ctx.state !== 'running') return;
+        const sc = SCENES[scene] || {}, now = performance.now();
+        const due = (k, a, b) => { if (now < (next[k] || 0)) return false; next[k] = now + a + Math.random() * (b - a); return true; };
+        if (now > chordAt) { chordAt = now + 9000; changeChord(); }
+        if (sc.bells && due('bell', 1800, 5200)) bell();
+        if (sc.bubbles && due('bubble', 350, 1500)) bubble();
+        if (sc.plops && dry < 0.6 && due('plop', 900, 3200)) plop();
+        if (sc.birds && dry < 0.35 && due('bird', 2500, 7000)) bird();
+        if (sc.pulse && due('pulse', 260, 520)) pulse();
+    }
+    function apply() {
+        if (!ctx) return;
+        const sc = SCENES[scene] || {}, t = ctx.currentTime;
+        const g = { ocean: sc.ocean || 0, rain: sc.rain || 0, stream: sc.stream || 0, wind: sc.wind || 0, drone: sc.drone || 0, pad: sc.pad || 0, fizz: sc.fizz || 0 };
+        if (scene === 'city') { g.stream = 0.45 * (1 - dry); g.wind = 0.15 + 0.85 * dry; g.drone = 0.7 * Math.max(0, dry - 0.35); }
+        Object.keys(L).forEach(k => L[k].gain.setTargetAtTime(g[k], t, 0.9));
+    }
+
+    // Effekte bei Aktionen
+    const FX = {
+        tick: () => tone(880, 0.07, 0.05, 'triangle', 0.2),
+        flip: () => { swoosh(0.18, 900, 2500, 0.05); tone(620, 0.08, 0.04, 'sine', 0.2, 0.06); },
+        bell: () => [523.25, 659.25, 783.99].forEach((f, i) => tone(f, 1.6, 0.07, 'sine', 0.7, i * 0.12)),
+        found: () => [659.25, 783.99, 987.77, 1318.5].forEach((f, i) => tone(f, 1.4, 0.07, 'sine', 0.8, i * 0.09)),
+        pop: n => { const k = Math.min(n || 0, 12); tone(520 + k * 45, 0.14, 0.09, 'sine', 0.35, 0, 900 + k * 70); },
+        bad: () => tone(180, 0.35, 0.12, 'sawtooth', 0.1, 0, 70),
+        wave: lvl => { swoosh(2 + (lvl || 1) * 0.4, 300, 2600, 0.22); [392, 523.25, 659.25, 783.99].forEach((f, i) => tone(f, 1.8, 0.07, 'sine', 0.8, 0.25 + i * 0.14)); },
+        right: () => { tone(659.25, 0.5, 0.09, 'sine', 0.5); tone(880, 0.7, 0.09, 'sine', 0.5, 0.1); },
+        wrong: () => tone(220, 0.5, 0.1, 'triangle', 0.3, 0, 150),
+        drip: () => { tone(900, 0.12, 0.08, 'sine', 0.5, 0, 420); tone(1400, 0.25, 0.05, 'sine', 0.6, 0.12); },
+        scan: () => tone(300, 1.6, 0.06, 'sawtooth', 0.4, 0, 1400),
+        end: r => [392, 494, 587, 784].slice(0, 2 + (r || 0)).forEach((f, i) => tone(f, 1.2, 0.07, 'sine', 0.7, i * 0.13))
+    };
+
+    return {
+        get on() { return on; },
+        enable() {
+            if (!init()) return false;
+            on = true; ctx.resume(); apply();
+            master.gain.setTargetAtTime(0.75, ctx.currentTime, 0.5);
+            return true;
+        },
+        disable() {
+            on = false;
+            if (!ctx) return;
+            master.gain.setTargetAtTime(0, ctx.currentTime, 0.25);
+            setTimeout(() => { if (!on && ctx.state === 'running') ctx.suspend(); }, 900);
+        },
+        toggle() { if (on) this.disable(); else this.enable(); return on; },
+        scene(n) { if (n === scene) return; scene = n; apply(); },
+        setDry(v) { dry = v; apply(); },
+        fx(name, a) {
+            if (!on || !ctx || ctx.state !== 'running' || !FX[name]) return;
+            try { FX[name](a); } catch { /* Ton ist nie wichtiger als die Seite */ }
+        }
+    };
+})();
+
 /* ================= Horizontales Scrollen ================= */
 const track = $('#track');
 const space = $('#space');
 const panels = $$('.panel');
 const navLinks = $$('#nav a');
 const bgshift = $('.bgshift');
+const chapNow = $('#chapNow');
 const par = $$('[data-speed]');
-let maxX = 0, cur = 0, lastCur = -1, offs = [];
+let maxX = 0, cur = 0, lastCur = -1, offs = [], idx = -1;
 
 function measure() {
     const vw = root.clientWidth;
@@ -75,6 +275,14 @@ function measure() {
     space.style.height = (maxX + window.innerHeight) + 'px';
     offs = panels.map(p => p.offsetLeft);
     lastCur = -1;
+}
+function onPanel(p) {
+    const key = p.dataset.nav || p.id;
+    navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + key));
+    panels.forEach(q => q.classList.toggle('cur', q === p));
+    chapNow.textContent = p.dataset.chap || '';
+    snd.scene(p.dataset.scene || 'ocean');
+    snd.setDry(+p.dataset.dry || 0);
 }
 function frame() {
     requestAnimationFrame(frame);
@@ -87,10 +295,9 @@ function frame() {
     root.style.setProperty('--wl', (maxX ? cur / maxX : 0).toFixed(4));
     bgshift.style.backgroundPositionX = `${-cur * 0.25}px`;
     if (!reduce) par.forEach(el => { el.style.translate = `${cur * parseFloat(el.dataset.speed)}px 0`; });
-    let idx = 0;
-    offs.forEach((o, i) => { if (o <= cur + root.clientWidth * 0.5) idx = i; });
-    const id = panels[idx].id;
-    navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + id));
+    let i = 0;
+    offs.forEach((o, k) => { if (o <= cur + root.clientWidth * 0.5) i = k; });
+    if (i !== idx) { idx = i; onPanel(panels[i]); }
 }
 function scrollToPanel(el, smooth = true) {
     window.scrollTo({ top: Math.min(el.offsetLeft, maxX), behavior: smooth ? 'smooth' : 'auto' });
@@ -103,6 +310,16 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
 cur = clamp(window.scrollY, 0, maxX);
 requestAnimationFrame(frame);
 
+// Der Browser darf den ausgeblendeten Bereich nicht selbst verschieben (z. B. bei Tab oder Klick auf versteckte Elemente)
+const hwrap = $('.hwrap');
+hwrap.addEventListener('scroll', () => { hwrap.scrollLeft = 0; hwrap.scrollTop = 0; });
+document.addEventListener('focusin', e => {
+    hwrap.scrollLeft = 0; hwrap.scrollTop = 0;
+    if (!e.target.getBoundingClientRect || !e.target.closest('.panel')) return;
+    const r = e.target.getBoundingClientRect(), vw = root.clientWidth;
+    // Fokussiertes Element liegt außerhalb des Bildes: Seite dorthin scrollen
+    if (r.left > vw - 24 || r.right < 24) window.scrollTo({ top: clamp(cur + r.left - vw * 0.15, 0, maxX), behavior: 'smooth' });
+});
 // Seitliches Scrollen (Trackpad) und Pfeiltasten
 window.addEventListener('wheel', e => {
     if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) { e.preventDefault(); window.scrollBy(0, e.deltaX); }
@@ -132,6 +349,25 @@ if (location.hash) {
     const p = $(location.hash);
     if (p && panels.includes(p)) setTimeout(() => { scrollToPanel(p, false); cur = clamp(window.scrollY, 0, maxX); }, 80);
 }
+
+/* ================= Ton-Knopf ================= */
+(function soundUI() {
+    const btn = $('#sndBtn'), hero = $('#sndHero'), label = $('#sndLabel');
+    function paint() {
+        document.body.classList.toggle('snd-on', snd.on);
+        btn.setAttribute('aria-pressed', snd.on);
+        label.textContent = snd.on ? 'Ton an' : 'Ton aus';
+        hero.textContent = snd.on ? 'Ton ausschalten' : 'Ton einschalten';
+    }
+    [btn, hero].forEach(b => b.addEventListener('click', () => {
+        const ok = snd.toggle();
+        paint();
+        if (ok) snd.fx('tick');
+    }));
+    paint();
+})();
+// leises Klicken bei Knöpfen mit Auswahl
+document.addEventListener('click', e => { if (e.target.closest('.chip')) snd.fx('tick'); });
 
 /* ================= Blasen, Wellen, Einblenden, Zählen ================= */
 (function bubbles() {
@@ -180,12 +416,12 @@ $$('.tilt').forEach(el => {
 });
 // Flip-Karten
 $$('.flip').forEach(el => {
-    const toggle = () => { el.classList.toggle('on'); el.setAttribute('aria-pressed', el.classList.contains('on')); };
+    const toggle = () => { el.classList.toggle('on'); el.setAttribute('aria-pressed', el.classList.contains('on')); snd.fx('flip'); };
     el.addEventListener('click', toggle);
     el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
 });
 
-/* ================= Hero: 3D-Wassermolekül ================= */
+/* ================= Prolog: 3D-Wassermolekül ================= */
 (function molecule() {
     const c = $('#mol'); if (!c) return;
     const S = fit(c), cap = $('#molCap');
@@ -204,7 +440,7 @@ $$('.flip').forEach(el => {
     let fi = -1, vis = false, pulse = 0;
     const st = { rx: 0.25, ry: 0.6, vx: 0, vy: 0.008, drag: false };
     seen(c, v => { vis = v; });
-    dragRotate(c, st, () => { pulse = 1; fi = (fi + 1) % facts.length; cap.textContent = facts[fi]; });
+    dragRotate(c, st, () => { pulse = 1; fi = (fi + 1) % facts.length; cap.textContent = facts[fi]; snd.fx('bell'); });
     (function loop(t) {
         requestAnimationFrame(loop);
         if (!vis || !S.w) return;
@@ -243,12 +479,8 @@ $$('.flip').forEach(el => {
     })(0);
 })();
 
-/* ================= Welt ohne Wasser: Linz, Tokio, Paris ================= */
-(function stadt() {
-    const scene = $('#scene'); if (!scene) return;
-    const slider = $('#days'), out = $('#daysOut'), stage = $('#stageText'), info = $('#lmInfo');
-    const intro = $('#ohnePText'), svg = $('svg', scene);
-    const tabs = $$('#cityTabs [data-city]'), groups = $$('.cg', scene);
+/* ================= Kapitel 1: Linz, Tokio, Paris (je ein Slide) ================= */
+(function staedte() {
     const up = s => s.charAt(0).toUpperCase() + s.slice(1);
 
     // Skylines: fester Startwert, damit sie bei jedem Laden gleich aussehen
@@ -261,17 +493,17 @@ $$('.flip').forEach(el => {
         while (x < x1) { const b = make(x); html += b.html; x += b.w + 2 + rnd() * 3; }
         el.innerHTML = html;
     }
-    skyline('#city', 7, 440, 1040, x => {
+    skyline('#skyL', 7, 440, 1040, x => {
         const w = 20 + rnd() * 26, h = 40 + rnd() * 65;
         return { w, html: `<rect class="bld" x="${x.toFixed(1)}" y="${(420 - h).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}"/>` };
     });
-    skyline('#cityT', 11, 330, 1150, x => {
+    skyline('#skyT', 11, 330, 1150, x => {
         const w = 14 + rnd() * 20, tall = rnd() < 0.3, h = 45 + rnd() * (tall ? 120 : 65), y = 420 - h;
         let html = `<rect class="bld" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}"/>`;
         if (h > 110) html += `<rect class="bld" x="${(x + w / 2 - 1).toFixed(1)}" y="${(y - 14).toFixed(1)}" width="2" height="14"/>`;
         return { w, html };
     });
-    skyline('#cityP', 23, 0, 1200, x => {
+    skyline('#skyP', 23, 0, 1200, x => {
         const w = 30 + rnd() * 22, h = 38 + rnd() * 26, y = 420 - h;
         return {
             w,
@@ -281,34 +513,33 @@ $$('.flip').forEach(el => {
         };
     });
 
-    const CITIES = {
+    const CITY = {
         linz: {
-            name: 'Linz', riv: 'die Donau', label: 'Stilisierte Skyline von Linz an der Donau',
-            intro: 'Gedankenexperiment: Wie sähe Linz aus, wenn das Wasser verschwindet? Zieh den Regler.',
+            name: 'Linz', riv: 'die Donau', base: {},
             hint: 'Pöstlingberg, Dom, Brücke, Lentos, Ars Electronica Center und das Stahlwerk verraten dir, was Wasser für Linz bedeutet.',
             t14: 'Tag 14: Fabriken und Kraftwerke stehen still, denn sie brauchen Wasser zum Kühlen. Die Stadt leert sich.'
         },
         tokyo: {
-            name: 'Tokio', riv: 'der Sumida', label: 'Stilisierte Skyline von Tokio mit Fuji, Tokyo Tower und Skytree',
-            intro: 'Gedankenexperiment: Wie sähe Tokio, eine der größten Städte der Welt, ohne Wasser aus? Zieh den Regler.',
+            name: 'Tokio', riv: 'der Sumida',
+            base: { sky1: [96, 86, 170], sky2: [255, 190, 170], sunc: [255, 105, 90], hill2: [70, 92, 130] },
             hint: 'Fuji, Tokyo Tower, Skytree, die Pagode von Sensō-ji und die Rainbow Bridge erzählen, was Wasser für Tokio bedeutet.',
             t14: 'Tag 14: Im Großraum Tokio leben mehr als 30 Millionen Menschen. Ohne Wasser stehen Züge, Fabriken und Kraftwerke still, und die Stadt leert sich.'
         },
         paris: {
-            name: 'Paris', riv: 'die Seine', label: 'Stilisierte Skyline von Paris mit Eiffelturm und Notre-Dame',
-            intro: 'Gedankenexperiment: Wie sähe Paris, die Stadt an der Seine, ohne Wasser aus? Zieh den Regler.',
+            name: 'Paris', riv: 'die Seine',
+            base: { sky1: [74, 112, 176], sky2: [255, 214, 150], sunc: [255, 226, 150] },
             hint: 'Eiffelturm, Notre-Dame, Arc de Triomphe, Louvre und die Seine-Brücken verraten dir, was Wasser für Paris bedeutet.',
             t14: 'Tag 14: Im Großraum Paris leben über 12 Millionen Menschen. Metro, Fabriken und Kraftwerke stehen still, und die Stadt leert sich.'
         }
     };
     const STAGES = [
-        [0, c => `Alles normal in ${c.name}: Der Hahn läuft, ${c.riv} fließt. Was passiert, wenn das Wasser verschwindet?`],
-        [1, () => 'Tag 1: Die Leitungen sind leer. Kein Kaffee, keine Dusche, keine Toilettenspülung. Getränkeregale leeren sich in Stunden.'],
-        [3, () => 'Tag 3: Ohne Trinkwasser hält ein Mensch nur etwa drei Tage durch. Krankenhäuser können nichts mehr sterilisieren, die Feuerwehr nichts mehr löschen.'],
-        [7, () => 'Tag 7: Felder und Gärten vertrocknen, Pflanzen welken. Höfe haben kein Wasser mehr für ihre Tiere.'],
-        [14, c => c.t14],
-        [21, c => `Tag 21: ${up(c.riv)} ist ein Bett aus rissigem Boden. Die Bäume sind kahl, Staub liegt in den Gassen.`],
-        [30, () => 'Tag 30: Stille. Das ist ein Gedankenspiel, aber für Menschen in Dürregebieten ist Wassermangel schon heute Alltag.']
+        [0, c => `Logbuch · Alles normal in ${c.name}: Der Hahn läuft, ${c.riv} fließt. Was passiert, wenn das Wasser verschwindet?`],
+        [1, () => 'Logbuch · Tag 1: Die Leitungen sind leer. Kein Kaffee, keine Dusche, keine Toilettenspülung. Getränkeregale leeren sich in Stunden.'],
+        [3, () => 'Logbuch · Tag 3: Ohne Trinkwasser hält ein Mensch nur etwa drei Tage durch. Krankenhäuser können nichts mehr sterilisieren, die Feuerwehr nichts mehr löschen.'],
+        [7, () => 'Logbuch · Tag 7: Felder und Gärten vertrocknen, Pflanzen welken. Höfe haben kein Wasser mehr für ihre Tiere.'],
+        [14, c => 'Logbuch · ' + c.t14],
+        [21, c => `Logbuch · Tag 21: ${up(c.riv)} ist ein Bett aus rissigem Boden. Die Bäume sind kahl, Staub liegt in den Gassen.`],
+        [30, () => 'Logbuch · Tag 30: Stille. Das ist ein Gedankenspiel, aber für Menschen in Dürregebieten ist Wassermangel schon heute Alltag.']
     ];
     const LM = {
         // Linz
@@ -331,65 +562,81 @@ $$('.flip').forEach(el => {
         louvre: ['Louvre', 'Das meistbesuchte Museum der Welt. Die Glaspyramide im Hof wurde 1989 eröffnet.', 'Die Wasserbecken rund um die Pyramide sind leer, und auch das größte Museum braucht Wasser für Klimaanlage und Brandschutz.'],
         pont: ['Pariser Brücken', 'Mehr als 30 Brücken queren die Seine in Paris.', 'Unter ihnen liegt trockener Boden. Die Ausflugsschiffe kommen nicht mehr durch.']
     };
-    const COLORS = {
-        sky1: [[42, 127, 176], [96, 52, 22]], sky2: [[191, 233, 239], [222, 160, 92]],
-        hill: [[58, 130, 84], [112, 84, 52]], hill2: [[40, 100, 110], [90, 70, 56]],
-        grass: [[72, 150, 86], [133, 96, 58]], leaf: [[56, 140, 70], [120, 86, 50]],
-        bed: [[60, 78, 70], [100, 72, 48]], wall: [[236, 226, 205], [205, 180, 145]],
-        wall2: [[176, 182, 188], [150, 128, 104]], bld: [[124, 140, 150], [116, 90, 66]],
-        sunc: [[255, 244, 176], [255, 140, 50]], fuji: [[96, 112, 160], [128, 96, 72]]
+    const BASE = {
+        sky1: [42, 127, 176], sky2: [191, 233, 239], hill: [58, 130, 84], hill2: [40, 100, 110],
+        grass: [72, 150, 86], leaf: [56, 140, 70], bed: [60, 78, 70], wall: [236, 226, 205],
+        wall2: [176, 182, 188], bld: [124, 140, 150], sunc: [255, 244, 176], fuji: [96, 112, 160]
     };
-    let city = 'linz', curLM = null, dry = 0;
+    const DRYC = {
+        sky1: [96, 52, 22], sky2: [222, 160, 92], hill: [112, 84, 52], hill2: [90, 70, 56],
+        grass: [133, 96, 58], leaf: [120, 86, 50], bed: [100, 72, 48], wall: [205, 180, 145],
+        wall2: [150, 128, 104], bld: [116, 90, 66], sunc: [255, 140, 50], fuji: [128, 96, 72]
+    };
 
-    function setInfo(title, text, dryNote) {
-        info.innerHTML = '';
-        const t = document.createElement('strong'); t.textContent = title; info.appendChild(t);
-        const a = document.createElement('span'); a.textContent = text; info.appendChild(a);
-        if (dryNote) { const b = document.createElement('span'); b.className = 'dry'; b.textContent = dryNote; info.appendChild(b); }
-    }
-    function showLM() {
-        if (!curLM) { setInfo('Tippe auf Wahrzeichen', CITIES[city].hint); return; }
-        const d = LM[curLM];
-        setInfo(d[0], d[1], dry > 0.5 ? d[2] : '');
-    }
-    function update() {
-        const d = +slider.value;
-        dry = d / 30;
-        out.textContent = d === 0 ? 'Heute' : (d === 1 ? '1 Tag' : d + ' Tagen');
-        let s = STAGES[0];
-        STAGES.forEach(st => { if (d >= st[0]) s = st; });
-        stage.textContent = s[1](CITIES[city]);
-        scene.style.setProperty('--dry', dry.toFixed(3));
-        scene.style.setProperty('--glow', clamp(1 - dry * 2).toFixed(3));
-        scene.style.setProperty('--smoke', clamp(1 - dry * 1.6).toFixed(3));
-        Object.entries(COLORS).forEach(([k, [a, b]]) => {
-            scene.style.setProperty('--' + k, `rgb(${a.map((v, i) => Math.round(lerp(v, b[i], dry))).join(',')})`);
+    function initCity(panel) {
+        const cfg = CITY[panel.dataset.city]; if (!cfg) return;
+        const scene = $('.scene', panel), slider = $('.days', panel), out = $('.daysOut', panel);
+        const stage = $('.stage', panel), info = $('.lm-info', panel), play = $('.play', panel);
+        const base = Object.assign({}, BASE, cfg.base);
+        let curLM = null, dry = 0, raf = 0;
+
+        function setInfo(title, text, dryNote) {
+            info.innerHTML = '';
+            const t = document.createElement('strong'); t.textContent = title; info.appendChild(t);
+            const a = document.createElement('span'); a.textContent = text; info.appendChild(a);
+            if (dryNote) { const b = document.createElement('span'); b.className = 'dry'; b.textContent = dryNote; info.appendChild(b); }
+        }
+        function showLM() {
+            if (!curLM) { setInfo('Tippe auf Wahrzeichen', cfg.hint); return; }
+            const d = LM[curLM];
+            setInfo(d[0], d[1], dry > 0.5 ? d[2] : '');
+        }
+        function update(v = +slider.value) {
+            dry = clamp(v / 30);
+            const d = Math.round(v);
+            out.textContent = d === 0 ? 'Heute' : (d === 1 ? '1 Tag' : d + ' Tagen');
+            let s = STAGES[0];
+            STAGES.forEach(st => { if (d >= st[0]) s = st; });
+            stage.textContent = s[1](cfg);
+            scene.style.setProperty('--dry', dry.toFixed(3));
+            scene.style.setProperty('--glow', clamp(1 - dry * 2).toFixed(3));
+            scene.style.setProperty('--smoke', clamp(1 - dry * 1.6).toFixed(3));
+            Object.keys(BASE).forEach(k => {
+                scene.style.setProperty('--' + k, `rgb(${base[k].map((x, i) => Math.round(lerp(x, DRYC[k][i], dry))).join(',')})`);
+            });
+            panel.dataset.dry = dry.toFixed(3);
+            if (panel.classList.contains('cur')) snd.setDry(dry);
+            showLM();
+        }
+        function stopPlay() {
+            if (raf) cancelAnimationFrame(raf);
+            raf = 0;
+            play.textContent = +slider.value >= 30 ? 'Nochmal von vorn' : 'Zeit vorspulen';
+        }
+        play.addEventListener('click', () => {
+            if (raf) { stopPlay(); return; }
+            if (+slider.value >= 30) { slider.value = 0; update(0); }
+            const v0 = +slider.value, t0 = performance.now();
+            play.textContent = 'Pause';
+            (function step(t) {
+                const v = Math.min(30, v0 + (t - t0) / 1000 * 2.4);
+                slider.value = Math.round(v);
+                update(v);
+                if (v < 30) raf = requestAnimationFrame(step); else { raf = 0; stopPlay(); }
+            })(t0);
         });
-        showLM();
-    }
-    function setCity(id) {
-        city = id; curLM = null;
-        groups.forEach(g => { g.style.display = g.dataset.city === id ? '' : 'none'; });
-        tabs.forEach(t => {
-            const on = t.dataset.city === id;
-            t.classList.toggle('on', on);
-            t.setAttribute('aria-pressed', on);
+        slider.addEventListener('input', () => { if (raf) stopPlay(); update(); });
+        $$('.lm', scene).forEach(g => {
+            const choose = () => { curLM = g.dataset.lm; showLM(); snd.fx('tick'); };
+            g.addEventListener('click', choose);
+            g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); choose(); } });
         });
-        svg.setAttribute('aria-label', CITIES[id].label);
-        intro.textContent = CITIES[id].intro;
         update();
     }
-    tabs.forEach(t => t.addEventListener('click', () => setCity(t.dataset.city)));
-    slider.addEventListener('input', update);
-    $$('.lm', scene).forEach(g => {
-        const pick = () => { curLM = g.dataset.lm; showLM(); };
-        g.addEventListener('click', pick);
-        g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } });
-    });
-    setCity('linz');
+    $$('.panel.ohne').forEach(initCity);
 })();
 
-/* ================= Bedeutung (Chips) ================= */
+/* ================= Kapitel 2: Bedeutung (Chips) ================= */
 (function story() {
     const big = $('#storyBig'), txt = $('#storyText'), chips = $$('[data-step]');
     if (!big) return;
@@ -414,7 +661,7 @@ $$('.flip').forEach(el => {
     setInterval(() => { if (auto && vis) set((i + 1) % data.length); }, 4500);
 })();
 
-/* ================= 3D-Globus ================= */
+/* ================= Kapitel 3: 3D-Globus ================= */
 (function globe() {
     const c = $('#globe'); if (!c) return;
     const S = fit(c), txt = $('#globeText'), chips = $$('[data-mode]');
@@ -484,26 +731,48 @@ $$('.flip').forEach(el => {
     })();
 })();
 
-/* ================= Regenfang ================= */
+/* ================= Kapitel 5: Regenfang mit Belohnung ================= */
 (function game() {
     const c = $('#game'); if (!c) return;
     const S = fit(c);
     const ov = $('#gOverlay'), msg = $('#gMsg'), btn = $('#gStart');
     const elS = $('#gScore'), elT = $('#gTime'), elB = $('#gBest');
+    const badgeEls = $$('#badges li');
+    const MILESTONES = [12, 28, 45];
+    const WAVE_NAMES = ['Kleine Welle', 'Große Welle', 'Flutwelle'];
+    const RANKS = ['Regentropfen', 'Bachwächter', 'Flusshüter', 'Ozeanhüter'];
     let best = store.get('wasser.catchBest', 0); elB.textContent = best;
-    let run = false, score = 0, time = 40, drops = [], rings = [], bx = 0.5, spawn = 0, shake = 0, vis = false, last = 0;
+    let rankBest = store.get('wasser.rank', 0);
+    let run = false, score = 0, peak = 0, time = 40, drops = [], rings = [], bx = 0.5, spawn = 0, shake = 0, vis = false, last = 0, ms = 0, combo = 0;
+
+    function paintBadges() { badgeEls.forEach((li, i) => li.classList.toggle('got', rankBest >= i + 1)); }
+    paintBadges();
+
     seen(c, v => { vis = v; });
     const move = e => { const r = c.getBoundingClientRect(); bx = clamp((e.clientX - r.left) / r.width); };
     c.addEventListener('pointermove', move);
     c.addEventListener('pointerdown', move);
     function start() {
-        run = true; score = 0; time = 40; drops = []; rings = []; spawn = 0;
+        run = true; score = 0; peak = 0; time = 40; drops = []; rings = []; spawn = 0; ms = 0; combo = 0;
         ov.classList.add('hide'); elS.textContent = 0; elT.textContent = 40;
+        snd.fx('tick');
+    }
+    function reward(level) {
+        waveFX(level + 1);
+        snd.fx('wave', level + 1);
+        say(`${WAVE_NAMES[level]}! ${MILESTONES[level]} Liter gefangen.`, 3800);
     }
     function end() {
         run = false;
         if (score > best) { best = score; store.set('wasser.catchBest', best); elB.textContent = best; }
-        msg.textContent = `Zeit um! Du hast ${score} Liter gefangen.`;
+        let r = 0;
+        MILESTONES.forEach((m, i) => { if (peak >= m) r = i + 1; });
+        msg.textContent = `Zeit um! ${score} Liter gefangen. Rang: ${RANKS[r]}.`;
+        if (r > rankBest) {
+            rankBest = r; store.set('wasser.rank', r); paintBadges();
+            setTimeout(() => say(`Neues Abzeichen: ${RANKS[r]}!`, 4500), 600);
+        }
+        snd.fx('end', r);
         btn.textContent = 'Nochmal';
         ov.classList.remove('hide');
     }
@@ -530,13 +799,16 @@ $$('.flip').forEach(el => {
             drops = drops.filter(d => {
                 d.y += d.v * dt;
                 if (d.y + d.r > by && d.y < by + bh * 0.4 && Math.abs(d.x - bxp) < bw / 2 - 2) {
-                    if (d.dirty) { score = Math.max(0, score - 3); shake = 0.3; }
-                    else score++;
+                    if (d.dirty) { score = Math.max(0, score - 3); shake = 0.3; combo = 0; snd.fx('bad'); }
+                    else { score++; combo++; snd.fx('pop', combo); }
+                    peak = Math.max(peak, score);
                     rings.push({ x: d.x, y: by, r: 4, d });
                     elS.textContent = score;
+                    while (ms < MILESTONES.length && score >= MILESTONES[ms]) { reward(ms); ms++; }
                     return false;
                 }
-                return d.y < h + 30;
+                if (d.y >= h + 30) { if (!d.dirty) combo = 0; return false; }
+                return true;
             });
             elT.textContent = Math.max(0, Math.ceil(time));
             if (time <= 0) end();
@@ -562,7 +834,7 @@ $$('.flip').forEach(el => {
     })(0);
 })();
 
-/* ================= Wasserkreislauf ================= */
+/* ================= Kapitel 6: Wasserkreislauf ================= */
 (function cycle() {
     const hs = $$('.hs'); if (!hs.length) return;
     const title = $('#cycleTitle'), text = $('#cycleText');
@@ -578,16 +850,16 @@ $$('.flip').forEach(el => {
         title.textContent = data[k][0]; text.textContent = data[k][1];
     }
     hs.forEach(h => {
-        const pick = () => set(+h.dataset.k);
-        h.addEventListener('click', pick);
-        h.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } });
+        const choose = () => { set(+h.dataset.k); snd.fx('drip'); };
+        h.addEventListener('click', choose);
+        h.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); choose(); } });
     });
     set(0);
 })();
 
-/* ================= Duell: Mehr oder weniger ================= */
+/* ================= Kapitel 8: Duell, Karte anklicken ================= */
 (function duel() {
-    const aN = $('#dAName'); if (!aN) return;
+    const cardA = $('#dA'), cardB = $('#dB'); if (!cardA) return;
     const items = [
         ['1 Blatt Papier (A4)', 10], ['1 Tomate', 13], ['1 Tasse Tee', 30], ['1 Scheibe Brot', 40],
         ['1 Apfel', 70], ['1 Tasse Kaffee', 140], ['1 Glas Orangensaft', 170], ['1 Ei', 200],
@@ -595,38 +867,59 @@ $$('.flip').forEach(el => {
         ['1 kg Reis', 2500], ['1 Baumwoll-T-Shirt', 2700], ['1 kg Käse', 5000], ['1 Jeans', 8000],
         ['1 Smartphone', 12000], ['1 kg Rindfleisch', 15000], ['1 kg Schokolade', 17000]
     ].map(([n, v]) => ({ n, v }));
-    const bN = $('#dBName'), aV = $('#dAVal'), bV = $('#dBVal'), sEl = $('#dStreak'), bEl = $('#dBest'), mEl = $('#dMsg');
-    let A, B, streak = 0, best = store.get('wasser.duelBest', 0), locked = false;
+    const slots = [
+        { btn: cardA, name: $('#dAName'), val: $('#dAVal') },
+        { btn: cardB, name: $('#dBName'), val: $('#dBVal') }
+    ];
+    const sEl = $('#dStreak'), bEl = $('#dBest'), mEl = $('#dMsg');
+    let pair = [], streak = 0, best = store.get('wasser.duelBest', 0), locked = false, timer = 0;
     bEl.textContent = best;
-    const pick = ex => { let x; do { x = items[Math.floor(Math.random() * items.length)]; } while (ex && x.v === ex.v); return x; };
-    function round(keepB) {
-        A = keepB ? B : pick(); B = pick(A);
-        aN.textContent = A.n; aV.textContent = fmt(A.v);
-        bN.textContent = B.n; bV.textContent = '?';
+
+    function newRound() {
+        let a, b, tries = 0;
+        do { a = pick(items); b = pick(items); tries++; }
+        while ((a === b || Math.max(a.v, b.v) / Math.min(a.v, b.v) < 1.3) && tries < 60);
+        pair = [a, b];
+        slots.forEach((s, i) => {
+            s.name.textContent = pair[i].n; s.val.textContent = '?';
+            s.btn.classList.remove('more', 'wrong'); s.btn.disabled = false;
+        });
         mEl.textContent = ''; locked = false;
     }
-    function answer(more) {
+    function countTo(el, to) {
+        const t0 = performance.now();
+        (function step(t) {
+            const k = clamp((t - t0) / 700), e = 1 - Math.pow(1 - k, 3);
+            el.textContent = fmt(Math.round(to * e));
+            if (k < 1) requestAnimationFrame(step);
+        })(t0);
+    }
+    // Klick auf eine Karte = "diese braucht mehr"
+    function choose(i) {
         if (locked) return; locked = true;
-        bV.textContent = fmt(B.v);
-        const ok = more ? B.v > A.v : B.v < A.v;
-        if (ok) {
+        const win = pair[0].v > pair[1].v ? 0 : 1;
+        slots.forEach((s, k) => { countTo(s.val, pair[k].v); s.btn.disabled = true; });
+        slots[win].btn.classList.add('more');
+        if (i === win) {
             streak++;
             if (streak > best) { best = streak; store.set('wasser.duelBest', best); bEl.textContent = best; }
             mEl.textContent = 'Richtig!';
-            setTimeout(() => round(true), 1600);
+            snd.fx('right');
+            timer = setTimeout(newRound, 2000);
         } else {
+            slots[i].btn.classList.add('wrong');
             mEl.textContent = `Leider falsch. Deine Serie endet bei ${streak}.`;
             streak = 0;
-            setTimeout(() => round(false), 2400);
+            snd.fx('wrong');
+            timer = setTimeout(newRound, 2800);
         }
         sEl.textContent = streak;
     }
-    $('#dMore').addEventListener('click', () => answer(true));
-    $('#dLess').addEventListener('click', () => answer(false));
-    round(false);
+    slots.forEach((s, i) => s.btn.addEventListener('click', () => choose(i)));
+    newRound();
 })();
 
-/* ================= KI: Leck-Detektiv ================= */
+/* ================= Kapitel 9: KI, Leck-Detektiv ================= */
 (function leaks() {
     const svg = $('#pipes'); if (!svg) return;
     const pipes = ['M60 70H540', 'M140 70V330', 'M300 70V330', 'M460 70V330', 'M140 200H460', 'M60 330H540'];
@@ -645,7 +938,7 @@ $$('.flip').forEach(el => {
     ls.forEach(l => {
         const fix = () => {
             if (l.classList.contains('fixed')) return;
-            l.classList.add('fixed'); fixed++; upd();
+            l.classList.add('fixed'); fixed++; upd(); snd.fx('drip');
             if (fixed < total) msg.textContent = `Leck repariert! Noch ${total - fixed} offen.`;
         };
         l.addEventListener('click', fix);
@@ -653,7 +946,7 @@ $$('.flip').forEach(el => {
     });
     scan.addEventListener('click', () => {
         svg.classList.remove('scanning'); void svg.getBoundingClientRect(); svg.classList.add('scanning');
-        scan.disabled = true; msg.textContent = 'KI-Scan läuft …';
+        scan.disabled = true; msg.textContent = 'KI-Scan läuft …'; snd.fx('scan');
         setTimeout(() => {
             svg.classList.remove('scanning'); svg.classList.add('revealed'); scan.disabled = false;
             const left = total - fixed;
@@ -668,7 +961,7 @@ $$('.flip').forEach(el => {
     upd();
 })();
 
-/* ================= 3D-Würfel ================= */
+/* ================= Kapitel 10: 3D-Würfel ================= */
 (function cube() {
     const scene = $('#cubeScene'), cube = $('#cube'); if (!cube) return;
     const st = { rx: -0.35, ry: 0.6, vx: 0, vy: 0.005, drag: false };
@@ -712,6 +1005,48 @@ function rain(ms = 6000) {
     })(t0);
 }
 
+/* ================= Belohnung: Welle spült über den Bildschirm ================= */
+function waveFX(level = 1) {
+    if (reduce) return;
+    const c = document.createElement('canvas');
+    c.className = 'wavefx';
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const W = window.innerWidth, H = window.innerHeight;
+    c.width = W * dpr; c.height = H * dpr;
+    document.body.appendChild(c);
+    const ctx = c.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const dur = 1900 + level * 450, band = W * (0.55 + level * 0.12), t0 = performance.now();
+    const bubs = Array.from({ length: 40 + level * 30 }, () => ({ y: Math.random() * H, o: Math.random(), s: 2 + Math.random() * 6, p: Math.random() * 6 }));
+    (function step(t) {
+        const k = clamp((t - t0) / dur), e = k * k * (3 - 2 * k);
+        const lead = -60 + e * (W + band + 120), tail = lead - band, ph = t / 220;
+        ctx.clearRect(0, 0, W, H);
+        const edgeL = y => lead + Math.sin(y * 0.018 + ph) * 38 + Math.sin(y * 0.045 - ph * 1.4) * 16;
+        const edgeT = y => tail + Math.sin(y * 0.015 - ph * 0.8) * 30 + Math.sin(y * 0.04 + ph) * 12;
+        ctx.beginPath();
+        for (let y = 0; y <= H + 8; y += 8) { const x = edgeL(y); if (y === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); }
+        for (let y = H + 8; y >= 0; y -= 8) ctx.lineTo(edgeT(y), y);
+        ctx.closePath();
+        const g = ctx.createLinearGradient(tail, 0, lead, 0);
+        g.addColorStop(0, 'rgba(95,212,214,0)'); g.addColorStop(0.55, 'rgba(95,212,214,0.5)'); g.addColorStop(1, 'rgba(60,160,210,0.78)');
+        ctx.fillStyle = g; ctx.fill();
+        // Schaumkante
+        ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+        [[8, 0.55], [3, 0.95]].forEach(([lw, a]) => {
+            ctx.strokeStyle = `rgba(255,255,255,${a})`; ctx.lineWidth = lw; ctx.beginPath();
+            for (let y = 0; y <= H + 8; y += 8) { const x = edgeL(y); if (y === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); }
+            ctx.stroke();
+        });
+        // Bläschen
+        ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 1.5;
+        bubs.forEach(b => {
+            const x = lerp(tail, lead, b.o), y = b.y + Math.sin(ph + b.p) * 10;
+            ctx.beginPath(); ctx.arc(x, y, b.s, 0, Math.PI * 2); ctx.stroke();
+        });
+        if (k < 1) requestAnimationFrame(step); else c.remove();
+    })(t0);
+}
+
 /* ================= Versteckte Tropfen ================= */
 (function secrets() {
     const FACTS = [
@@ -726,12 +1061,7 @@ function rain(ms = 6000) {
     ];
     const TOTAL = FACTS.length;
     let found = new Set(store.get('wasser.found', []));
-    const hud = $('#hudCount'), coll = $('#collection'), toast = $('#toast');
-    let timer;
-    function say(t) {
-        toast.textContent = t; toast.classList.add('show');
-        clearTimeout(timer); timer = setTimeout(() => toast.classList.remove('show'), 6500);
-    }
+    const hud = $('#hudCount'), coll = $('#collection');
     function render() {
         hud.textContent = `${found.size} / ${TOTAL}`;
         coll.innerHTML = '';
@@ -750,8 +1080,9 @@ function rain(ms = 6000) {
         const id = +b.dataset.id;
         if (found.has(id)) return;
         found.add(id); store.set('wasser.found', [...found]); render();
+        snd.fx('found');
         say(`Tropfen ${found.size} von ${TOTAL}: ${FACTS[id - 1]}`);
-        if (found.size === TOTAL) setTimeout(() => { say('Alle Tropfen gefunden! Im letzten Kapitel wartet ein Bonus.'); rain(); }, 7000);
+        if (found.size === TOTAL) setTimeout(() => { say('Alle Tropfen gefunden! Im letzten Kapitel wartet ein Bonus.'); rain(); waveFX(3); snd.fx('wave', 3); }, 7000);
     }));
     $('#resetDrops').addEventListener('click', () => { found = new Set(); store.set('wasser.found', []); render(); say('Alle Tropfen sind wieder versteckt. Viel Spaß beim Suchen!'); });
     $('#backTop').addEventListener('click', () => scrollToPanel(panels[0]));

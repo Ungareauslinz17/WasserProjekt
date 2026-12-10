@@ -17,7 +17,7 @@
         <a class="logo" href="#top" id="logo">H₂O</a>
         <nav id="nav" aria-label="Kapitel">
             <a href="#top">Start</a>
-            <a href="#ohne">Ohne Wasser</a>
+            <a href="#linz">Ohne Wasser</a>
             <a href="#bedeutung">Bedeutung</a>
             <a href="#erde">Erde</a>
             <a href="#fakten">Fakten</a>
@@ -30,6 +30,13 @@
         </nav>
     </header>
 
+    <div class="dock">
+        <button class="snd" id="sndBtn" type="button" aria-pressed="false" aria-label="Ton ein- oder ausschalten">
+            <span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span id="sndLabel">Ton aus</span>
+        </button>
+        <span class="chapNow" id="chapNow" aria-live="polite"></span>
+    </div>
     <div class="hud" title="Versteckte Tropfen, die du gefunden hast">
         <span class="hud-drop" aria-hidden="true"></span>
         <b id="hudCount">0 / 8</b>
@@ -39,16 +46,19 @@
     <main class="hwrap">
         <div class="htrack" id="track">
 
-            <!-- 1 START -->
-            <section class="panel hero" id="top">
+            <!-- PROLOG: LABOR / MYSTISCH -->
+            <section class="panel hero" id="top" data-chap="Prolog · Ein Tropfen" data-scene="mystic">
                 <span class="drop d1" data-speed="0.25"></span>
                 <span class="drop d2" data-speed="0.5"></span>
                 <span class="drop d3" data-speed="0.15"></span>
                 <div class="hero-text" data-speed="-0.12">
-                    <p class="kicker">Eine Reise nach rechts</p>
+                    <span class="chap">Prolog · Ein Tropfen</span>
                     <h1>Wasser.<br>Ohne geht nichts.</h1>
-                    <p class="hero-p">Kein Leben ohne Wasser. Scrolle weiter, die Seite wandert nach rechts, und sieh, wie viel davon wir wirklich haben und was wir daraus machen.</p>
-                    <p class="hint">Scrolle <span class="arrow">→</span></p>
+                    <p class="hero-p">Alles beginnt mit einem winzigen Molekül: zwei Wasserstoffatome, ein Sauerstoffatom. Folge ihm nach rechts, durch Städte ohne Wasser, über Meere und Wolken bis zu dir.</p>
+                    <div class="hero-actions">
+                        <button class="btn" id="sndHero" type="button">Ton einschalten</button>
+                        <p class="hint">Dann scrolle <span class="arrow">→</span></p>
+                    </div>
                 </div>
                 <div class="mol-box">
                     <canvas id="mol" aria-label="Drehbares 3D-Modell eines Wassermoleküls"></canvas>
@@ -57,9 +67,18 @@
                 <button class="secret-drop" data-id="1" style="left:47%;top:86%" aria-label="Versteckter Tropfen"></button>
             </section>
 
-            <!-- 2 WELT OHNE WASSER (LINZ) -->
-            <section class="panel ohne" id="ohne">
-                <div class="scene" id="scene">
+            <!-- ÜBERGANG 1 -->
+            <section class="panel bridge b1" id="bridge1" data-nav="top" data-chap="Prolog · Ein Gedankenspiel" data-scene="mystic">
+                <div class="bridge-in">
+                    <p class="big rv">Stell dir vor, <em>das Wasser</em> wäre morgen früh einfach weg. Nicht überall. Nur hier, in deiner Stadt.</p>
+                    <p class="big sub rv">Wie lange würde sie durchhalten?</p>
+                    <p class="next rv">Drei Städte, drei Geschichten <span class="arrow">→</span></p>
+                </div>
+            </section>
+
+            <!-- KAPITEL 1.1 LINZ -->
+            <section class="panel ohne" id="linz" data-city="linz" data-chap="Kapitel 1 · Linz ohne Wasser" data-scene="city">
+                <div class="scene">
                     <div class="sky"></div>
                     <div class="dusts" aria-hidden="true">
                         <span style="top:38%;animation-duration:9s;animation-delay:0s"></span>
@@ -73,21 +92,17 @@
                     </div>
                     <svg viewBox="0 0 1200 520" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Stilisierte Skyline von Linz an der Donau">
                         <defs>
-                            <linearGradient id="wg" x1="0" y1="0" x2="0" y2="1">
+                            <linearGradient id="wgL" x1="0" y1="0" x2="0" y2="1">
                                 <stop offset="0" stop-color="#3aa0c8"/>
                                 <stop offset="1" stop-color="#17678c"/>
                             </linearGradient>
                         </defs>
-
                         <circle class="sun" cx="1010" cy="120" r="48"/>
-
                         <path class="hill2" d="M-1500 400 H0 C150 330 300 360 450 380 C600 340 800 330 1000 370 C1100 350 1160 360 1200 370 H2700 V470 H-1500Z"/>
-                        <g class="cg" data-city="linz">
+
                         <path class="hill" d="M-1500 400 H0 C70 340 150 255 255 245 C345 240 410 310 480 380 V470 H-1500Z"/>
+                        <g id="skyL"></g>
 
-                        <g id="city"></g>
-
-                        <!-- Pöstlingbergkirche -->
                         <g class="lm" data-lm="post" tabindex="0" role="button" aria-label="Pöstlingbergkirche">
                             <rect class="wall" x="232" y="208" width="48" height="38"/>
                             <rect class="wall" x="226" y="178" width="14" height="68"/>
@@ -96,8 +111,6 @@
                             <path class="roof" d="M270 178 L279 156 L288 178Z"/>
                             <path class="roof" d="M240 208 A16 16 0 0 1 272 208Z"/>
                         </g>
-
-                        <!-- Neuer Dom -->
                         <g class="lm" data-lm="dom" tabindex="0" role="button" aria-label="Neuer Dom">
                             <rect class="wall2" x="650" y="318" width="64" height="102"/>
                             <rect class="wall2" x="671" y="238" width="22" height="82"/>
@@ -105,17 +118,13 @@
                             <path class="wall2" d="M681 124h2v20h-2z M675 132h14v2h-14z"/>
                             <rect class="roof" x="650" y="312" width="64" height="8"/>
                         </g>
-
-                        <!-- Lentos -->
                         <g class="lm" data-lm="lentos" tabindex="0" role="button" aria-label="Lentos Kunstmuseum">
                             <rect x="740" y="388" width="130" height="32" fill="#efe8d8"/>
                             <rect x="744" y="396" width="122" height="8" fill="#3b6f86"/>
                         </g>
-
-                        <!-- Ars Electronica Center -->
                         <g class="lm" data-lm="ars" tabindex="0" role="button" aria-label="Ars Electronica Center">
                             <rect x="890" y="345" width="110" height="75" fill="#10364b"/>
-                            <g class="led" style="opacity:var(--glow)">
+                            <g style="opacity:var(--glow)">
                                 <rect x="894" y="356" width="102" height="5" fill="#5fd4d6"/>
                                 <rect x="894" y="368" width="102" height="5" fill="#b388ff"/>
                                 <rect x="894" y="380" width="102" height="5" fill="#ff7ab6"/>
@@ -123,8 +132,6 @@
                                 <rect x="894" y="404" width="102" height="5" fill="#5fd4d6"/>
                             </g>
                         </g>
-
-                        <!-- voestalpine -->
                         <g class="lm" data-lm="voest" tabindex="0" role="button" aria-label="voestalpine Stahlwerk">
                             <rect class="ind" x="1040" y="362" width="150" height="58"/>
                             <rect class="ind" x="1052" y="272" width="14" height="92"/>
@@ -137,88 +144,15 @@
                             </g>
                         </g>
 
-                        </g>
-
-                        <!-- TOKIO (hinten) -->
-                        <g class="cg" data-city="tokyo" style="display:none">
-                            <g class="lm" data-lm="fuji" tabindex="0" role="button" aria-label="Fuji">
-                                <path style="fill:var(--fuji)" d="M10 420 L148 228 Q170 196 192 228 L330 420Z"/>
-                                <path style="fill:#fff;opacity:calc(1 - var(--dry) * 0.9)" d="M148 228 Q170 196 192 228 L183 236 L172 226 L160 239 L152 232Z"/>
-                            </g>
-                            <g id="cityT"></g>
-                            <g class="lm" data-lm="ttower" tabindex="0" role="button" aria-label="Tokyo Tower">
-                                <path fill="#e0503a" d="M656 420 L686 270 L694 270 L724 420 L710 420 L690 345 L670 420Z"/>
-                                <rect fill="#f6f1e7" x="670" y="338" width="40" height="7"/>
-                                <rect fill="#f6f1e7" x="683" y="284" width="14" height="5"/>
-                                <rect fill="#e0503a" x="689" y="240" width="2" height="30"/>
-                            </g>
-                            <g class="lm" data-lm="skytree" tabindex="0" role="button" aria-label="Tokyo Skytree">
-                                <path class="wall2" d="M840 420 L848 190 L852 190 L860 420Z"/>
-                                <rect class="wall2" x="842" y="236" width="16" height="9" rx="2"/>
-                                <rect class="wall2" x="845" y="205" width="10" height="6" rx="1"/>
-                                <rect class="wall2" x="849.2" y="110" width="1.6" height="80"/>
-                            </g>
-                            <g class="lm" data-lm="senso" tabindex="0" role="button" aria-label="Sensō-ji Pagode">
-                                <rect fill="#c0452e" x="967" y="406" width="36" height="14"/>
-                                <path class="roof" d="M959 406 L1011 406 L1000 400 L970 400Z"/>
-                                <rect fill="#c0452e" x="969" y="386" width="32" height="14"/>
-                                <path class="roof" d="M961 386 L1009 386 L998 380 L972 380Z"/>
-                                <rect fill="#c0452e" x="971" y="366" width="28" height="14"/>
-                                <path class="roof" d="M963 366 L1007 366 L996 360 L974 360Z"/>
-                                <rect fill="#c0452e" x="973" y="346" width="24" height="14"/>
-                                <path class="roof" d="M965 346 L1005 346 L994 340 L976 340Z"/>
-                                <rect fill="#c0452e" x="975" y="326" width="20" height="14"/>
-                                <path class="roof" d="M967 326 L1003 326 L992 320 L978 320Z"/>
-                                <rect fill="#8a7a55" x="984" y="296" width="2" height="24"/>
-                            </g>
-                        </g>
-
-                        <!-- PARIS (hinten) -->
-                        <g class="cg" data-city="paris" style="display:none">
-                            <g id="cityP"></g>
-                            <g class="lm" data-lm="eiffel" tabindex="0" role="button" aria-label="Eiffelturm">
-                                <path class="ind" d="M468 420 L497 420 Q508 396 520 396 Q532 396 543 420 L572 420 Q548 340 531 250 L526 160 L520 112 L514 160 L509 250 Q492 340 468 420Z"/>
-                                <rect fill="#6b7882" x="503" y="296" width="34" height="6"/>
-                                <rect fill="#6b7882" x="510" y="232" width="20" height="5"/>
-                            </g>
-                            <g class="lm" data-lm="notre" tabindex="0" role="button" aria-label="Notre-Dame">
-                                <path class="wall2" d="M722 352 L730 262 L738 352Z"/>
-                                <rect class="wall2" x="690" y="350" width="80" height="70"/>
-                                <rect class="wall2" x="690" y="306" width="26" height="46"/>
-                                <rect class="wall2" x="744" y="306" width="26" height="46"/>
-                                <rect fill="#5f7480" x="699" y="316" width="5" height="16"/>
-                                <rect fill="#5f7480" x="756" y="316" width="5" height="16"/>
-                                <circle cx="730" cy="378" r="11" fill="#5f7480"/>
-                                <path d="M722 420 V400 A8 8 0 0 1 738 400 V420Z" fill="#5f7480"/>
-                            </g>
-                            <g class="lm" data-lm="arc" tabindex="0" role="button" aria-label="Arc de Triomphe">
-                                <rect class="wall" x="840" y="342" width="80" height="78"/>
-                                <rect class="wall" x="834" y="332" width="92" height="12"/>
-                                <rect fill="rgba(0,0,0,.14)" x="846" y="350" width="68" height="9"/>
-                                <path d="M866 420 V392 A14 14 0 0 1 894 392 V420Z" fill="#2b3b45"/>
-                            </g>
-                            <g class="lm" data-lm="louvre" tabindex="0" role="button" aria-label="Louvre mit Glaspyramide">
-                                <rect class="wall" x="990" y="372" width="200" height="48"/>
-                                <rect fill="#566370" x="986" y="364" width="208" height="9"/>
-                                <rect fill="rgba(0,0,0,.15)" x="1000" y="384" width="180" height="4"/>
-                                <rect fill="rgba(0,0,0,.15)" x="1000" y="400" width="180" height="4"/>
-                                <path d="M1050 420 L1090 370 L1130 420Z" fill="rgba(170,225,240,.88)" stroke="#fff" stroke-width="1.5"/>
-                                <path d="M1070 395 L1110 395 M1060 408 L1120 408 M1090 370 V420" stroke="#fff" stroke-width="1.2" opacity=".8"/>
-                            </g>
-                        </g>
-
-                        <!-- Fluss -->
                         <rect class="bed" x="-1500" y="420" width="4200" height="40"/>
-                        <rect class="water" x="-1500" y="420" width="4200" height="40" fill="url(#wg)"/>
-                        <g class="waves" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".45">
+                        <rect class="water" x="-1500" y="420" width="4200" height="40" fill="url(#wgL)"/>
+                        <g class="waves" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round">
                             <path d="M120 432 q20 -6 40 0 t40 0"/>
                             <path d="M420 444 q20 -6 40 0 t40 0"/>
                             <path d="M760 434 q20 -6 40 0 t40 0"/>
                             <path d="M1010 446 q20 -6 40 0 t40 0"/>
                         </g>
 
-                        <g class="cg" data-city="linz">
-                        <!-- Nibelungenbrücke -->
                         <g class="lm" data-lm="bruecke" tabindex="0" role="button" aria-label="Nibelungenbrücke">
                             <path d="M360 419 Q475 330 590 419" fill="none" stroke="#c9d3d6" stroke-width="7"/>
                             <path d="M400 394V419 M440 378V419 M475 375V419 M510 378V419 M550 394V419" stroke="#c9d3d6" stroke-width="2.5"/>
@@ -227,43 +161,11 @@
                             <rect x="585" y="426" width="10" height="34" fill="#8e9a9e"/>
                         </g>
 
-                        </g>
-
-                        <!-- Tokio: Rainbow Bridge (vorne) -->
-                        <g class="cg" data-city="tokyo" style="display:none">
-                            <g class="lm" data-lm="rainbow" tabindex="0" role="button" aria-label="Rainbow Bridge">
-                                <path d="M330 414 Q366 358 400 350 Q480 394 560 350 Q594 358 630 414" fill="none" stroke="#d9dfe2" stroke-width="3"/>
-                                <path d="M416 358V414 M440 366V414 M480 372V414 M520 366V414 M544 358V414" stroke="#d9dfe2" stroke-width="2"/>
-                                <rect fill="#d9dfe2" x="396" y="346" width="8" height="74"/>
-                                <rect fill="#d9dfe2" x="556" y="346" width="8" height="74"/>
-                                <rect fill="#c9d3d6" x="320" y="414" width="320" height="8"/>
-                                <rect fill="#8e9a9e" x="350" y="422" width="10" height="38"/>
-                                <rect fill="#8e9a9e" x="600" y="422" width="10" height="38"/>
-                            </g>
-                        </g>
-
-                        <!-- Paris: Steinbrücke mit Laternen (vorne) -->
-                        <g class="cg" data-city="paris" style="display:none">
-                            <g class="lm" data-lm="pont" tabindex="0" role="button" aria-label="Pariser Brücken">
-                                <rect fill="#cfc5ad" x="110" y="410" width="300" height="10"/>
-                                <rect fill="#b9ae96" x="110" y="420" width="300" height="26"/>
-                                <path d="M126 446 A28 28 0 0 1 182 446Z M196 446 A28 28 0 0 1 252 446Z M266 446 A28 28 0 0 1 322 446Z M336 446 A28 28 0 0 1 392 446Z" fill="rgba(15,35,45,.6)"/>
-                                <rect fill="#3b4a54" x="118" y="394" width="3" height="16"/><circle cx="119.5" cy="392" r="4.5" fill="#ffd166" style="opacity:var(--glow)"/>
-                                <rect fill="#3b4a54" x="190" y="394" width="3" height="16"/><circle cx="191.5" cy="392" r="4.5" fill="#ffd166" style="opacity:var(--glow)"/>
-                                <rect fill="#3b4a54" x="262" y="394" width="3" height="16"/><circle cx="263.5" cy="392" r="4.5" fill="#ffd166" style="opacity:var(--glow)"/>
-                                <rect fill="#3b4a54" x="334" y="394" width="3" height="16"/><circle cx="335.5" cy="392" r="4.5" fill="#ffd166" style="opacity:var(--glow)"/>
-                                <rect fill="#3b4a54" x="402" y="394" width="3" height="16"/><circle cx="403.5" cy="392" r="4.5" fill="#ffd166" style="opacity:var(--glow)"/>
-                            </g>
-                        </g>
-
-                        <!-- Boden -->
                         <rect class="ground" x="-1500" y="458" width="4200" height="200"/>
                         <g class="cracks" fill="none" stroke="#2b1a0d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M80 470 l18 12 l-6 14 M200 465 l-14 16 l10 18 M340 474 l20 10 l14 -10 M520 468 l-10 20 M640 472 l22 8 l8 14 M780 466 l-16 14 l12 16 M900 474 l18 12 M1040 468 l-12 18 l14 10"/>
                             <path d="M120 440 l14 -8 l12 6 M420 436 l16 6 l-8 10 M700 440 l-14 8 M980 438 l14 -6 l10 8 M250 444 l10 8 M840 446 l-12 6"/>
                         </g>
-
-                        <!-- Bäume -->
                         <g class="trees">
                             <rect class="trunk" x="67" y="452" width="6" height="30"/><circle class="leaf" cx="70" cy="438" r="24"/>
                             <rect class="trunk" x="207" y="458" width="6" height="30"/><circle class="leaf" cx="210" cy="444" r="20"/>
@@ -274,29 +176,240 @@
                         </g>
                     </svg>
                 </div>
-
                 <div class="ohne-ui">
-                    <h2>Eine Welt ohne Wasser</h2>
-                    <div class="chips" id="cityTabs" role="group" aria-label="Stadt wählen">
-                        <button class="chip on" data-city="linz" aria-pressed="true">Linz</button>
-                        <button class="chip" data-city="tokyo" aria-pressed="false">Tokio</button>
-                        <button class="chip" data-city="paris" aria-pressed="false">Paris</button>
-                    </div>
-                    <p class="ohne-p" id="ohnePText">Gedankenexperiment: Wie sähe Linz aus, wenn das Wasser verschwindet? Zieh den Regler.</p>
-                    <label class="slider-label" for="days">Ohne Wasser seit: <output id="daysOut">Heute</output></label>
-                    <input type="range" id="days" min="0" max="30" value="0">
-                    <p class="stage" id="stageText" aria-live="polite"></p>
+                    <span class="chap">Kapitel 1 · Linz</span>
+                    <h2>Linz ohne Wasser</h2>
+                    <p class="ohne-p">Stahl, Kunst und Technik an der Donau. Alles läuft, solange das Wasser fließt. Aber was, wenn der Hahn plötzlich trocken bleibt?</p>
+                    <label class="slider-label" for="daysLinz">Ohne Wasser seit: <output class="daysOut">Heute</output></label>
+                    <input type="range" class="days" id="daysLinz" min="0" max="30" value="0">
+                    <div class="ui-row"><button class="btn sm play" type="button">Zeit vorspulen</button></div>
+                    <p class="stage" aria-live="polite"></p>
                 </div>
-                <div class="lm-info" id="lmInfo" aria-live="polite">
-                    <strong>Tippe auf Wahrzeichen</strong>
-                    <span>Pöstlingberg, Dom, Brücke, Lentos, Ars Electronica Center und das Stahlwerk verraten dir, was Wasser für Linz bedeutet.</span>
-                </div>
-                <button class="secret-drop" data-id="2" style="left:57%;top:22%" aria-label="Versteckter Tropfen"></button>
+                <div class="lm-info" aria-live="polite"></div>
+                <p class="next">Nächste Station: Tokio <span class="arrow">→</span></p>
             </section>
 
-            <!-- 3 BEDEUTUNG -->
-            <section class="panel story" id="bedeutung">
-                <div class="story-big" id="storyBig">71 %</div>
+            <!-- KAPITEL 1.2 TOKIO -->
+            <section class="panel ohne" id="tokyo" data-city="tokyo" data-nav="linz" data-chap="Kapitel 1 · Tokio ohne Wasser" data-scene="city">
+                <div class="scene">
+                    <div class="sky"></div>
+                    <div class="dusts" aria-hidden="true">
+                        <span style="top:38%;animation-duration:9s;animation-delay:0s"></span>
+                        <span style="top:52%;animation-duration:12s;animation-delay:-3s"></span>
+                        <span style="top:61%;animation-duration:8s;animation-delay:-5s"></span>
+                        <span style="top:45%;animation-duration:14s;animation-delay:-8s"></span>
+                        <span style="top:70%;animation-duration:10s;animation-delay:-2s"></span>
+                        <span style="top:57%;animation-duration:16s;animation-delay:-11s"></span>
+                        <span style="top:80%;animation-duration:11s;animation-delay:-6s"></span>
+                        <span style="top:66%;animation-duration:13s;animation-delay:-9s"></span>
+                    </div>
+                    <svg viewBox="0 0 1200 520" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Stilisierte Skyline von Tokio mit Fuji, Tokyo Tower und Skytree">
+                        <defs>
+                            <linearGradient id="wgT" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0" stop-color="#3aa0c8"/>
+                                <stop offset="1" stop-color="#17678c"/>
+                            </linearGradient>
+                        </defs>
+                        <circle class="sun" cx="1010" cy="120" r="48"/>
+                        <path class="hill2" d="M-1500 400 H0 C150 330 300 360 450 380 C600 340 800 330 1000 370 C1100 350 1160 360 1200 370 H2700 V470 H-1500Z"/>
+
+                        <g class="lm" data-lm="fuji" tabindex="0" role="button" aria-label="Fuji">
+                            <path style="fill:var(--fuji)" d="M10 420 L148 228 Q170 196 192 228 L330 420Z"/>
+                            <path style="fill:#fff;opacity:calc(1 - var(--dry) * 0.9)" d="M148 228 Q170 196 192 228 L183 236 L172 226 L160 239 L152 232Z"/>
+                        </g>
+                        <g id="skyT"></g>
+                        <g class="lm" data-lm="ttower" tabindex="0" role="button" aria-label="Tokyo Tower">
+                            <path fill="#e0503a" d="M656 420 L686 270 L694 270 L724 420 L710 420 L690 345 L670 420Z"/>
+                            <rect fill="#f6f1e7" x="670" y="338" width="40" height="7"/>
+                            <rect fill="#f6f1e7" x="683" y="284" width="14" height="5"/>
+                            <rect fill="#e0503a" x="689" y="240" width="2" height="30"/>
+                        </g>
+                        <g class="lm" data-lm="skytree" tabindex="0" role="button" aria-label="Tokyo Skytree">
+                            <path class="wall2" d="M840 420 L848 190 L852 190 L860 420Z"/>
+                            <rect class="wall2" x="842" y="236" width="16" height="9" rx="2"/>
+                            <rect class="wall2" x="845" y="205" width="10" height="6" rx="1"/>
+                            <rect class="wall2" x="849.2" y="110" width="1.6" height="80"/>
+                        </g>
+                        <g class="lm" data-lm="senso" tabindex="0" role="button" aria-label="Sensō-ji Pagode">
+                            <rect fill="#c0452e" x="967" y="406" width="36" height="14"/>
+                            <path class="roof" d="M959 406 L1011 406 L1000 400 L970 400Z"/>
+                            <rect fill="#c0452e" x="969" y="386" width="32" height="14"/>
+                            <path class="roof" d="M961 386 L1009 386 L998 380 L972 380Z"/>
+                            <rect fill="#c0452e" x="971" y="366" width="28" height="14"/>
+                            <path class="roof" d="M963 366 L1007 366 L996 360 L974 360Z"/>
+                            <rect fill="#c0452e" x="973" y="346" width="24" height="14"/>
+                            <path class="roof" d="M965 346 L1005 346 L994 340 L976 340Z"/>
+                            <rect fill="#c0452e" x="975" y="326" width="20" height="14"/>
+                            <path class="roof" d="M967 326 L1003 326 L992 320 L978 320Z"/>
+                            <rect fill="#8a7a55" x="984" y="296" width="2" height="24"/>
+                        </g>
+
+                        <rect class="bed" x="-1500" y="420" width="4200" height="40"/>
+                        <rect class="water" x="-1500" y="420" width="4200" height="40" fill="url(#wgT)"/>
+                        <g class="waves" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round">
+                            <path d="M120 432 q20 -6 40 0 t40 0"/>
+                            <path d="M420 444 q20 -6 40 0 t40 0"/>
+                            <path d="M760 434 q20 -6 40 0 t40 0"/>
+                            <path d="M1010 446 q20 -6 40 0 t40 0"/>
+                        </g>
+
+                        <g class="lm" data-lm="rainbow" tabindex="0" role="button" aria-label="Rainbow Bridge">
+                            <path d="M330 414 Q366 358 400 350 Q480 394 560 350 Q594 358 630 414" fill="none" stroke="#d9dfe2" stroke-width="3"/>
+                            <path d="M416 358V414 M440 366V414 M480 372V414 M520 366V414 M544 358V414" stroke="#d9dfe2" stroke-width="2"/>
+                            <rect fill="#d9dfe2" x="396" y="346" width="8" height="74"/>
+                            <rect fill="#d9dfe2" x="556" y="346" width="8" height="74"/>
+                            <rect fill="#c9d3d6" x="320" y="414" width="320" height="8"/>
+                            <rect fill="#8e9a9e" x="350" y="422" width="10" height="38"/>
+                            <rect fill="#8e9a9e" x="600" y="422" width="10" height="38"/>
+                        </g>
+
+                        <rect class="ground" x="-1500" y="458" width="4200" height="200"/>
+                        <g class="cracks" fill="none" stroke="#2b1a0d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M80 470 l18 12 l-6 14 M200 465 l-14 16 l10 18 M340 474 l20 10 l14 -10 M520 468 l-10 20 M640 472 l22 8 l8 14 M780 466 l-16 14 l12 16 M900 474 l18 12 M1040 468 l-12 18 l14 10"/>
+                            <path d="M120 440 l14 -8 l12 6 M420 436 l16 6 l-8 10 M700 440 l-14 8 M980 438 l14 -6 l10 8 M250 444 l10 8 M840 446 l-12 6"/>
+                        </g>
+                        <g class="trees">
+                            <rect class="trunk" x="67" y="452" width="6" height="30"/><circle class="leaf" cx="70" cy="438" r="24"/>
+                            <rect class="trunk" x="207" y="458" width="6" height="30"/><circle class="leaf" cx="210" cy="444" r="20"/>
+                            <rect class="trunk" x="637" y="456" width="6" height="30"/><circle class="leaf" cx="640" cy="442" r="22"/>
+                            <rect class="trunk" x="797" y="458" width="6" height="30"/><circle class="leaf" cx="800" cy="443" r="24"/>
+                            <rect class="trunk" x="947" y="456" width="6" height="30"/><circle class="leaf" cx="950" cy="441" r="21"/>
+                            <rect class="trunk" x="1097" y="458" width="6" height="30"/><circle class="leaf" cx="1100" cy="444" r="23"/>
+                        </g>
+                    </svg>
+                </div>
+                <div class="ohne-ui">
+                    <span class="chap">Kapitel 1 · Tokio</span>
+                    <h2>Tokio ohne Wasser</h2>
+                    <p class="ohne-p">Eine der größten Metropolen der Welt: Hochhäuser, Züge im Minutentakt, Millionen Menschen. Alles hängt am Wasser, ohne dass jemand daran denkt.</p>
+                    <label class="slider-label" for="daysTokyo">Ohne Wasser seit: <output class="daysOut">Heute</output></label>
+                    <input type="range" class="days" id="daysTokyo" min="0" max="30" value="0">
+                    <div class="ui-row"><button class="btn sm play" type="button">Zeit vorspulen</button></div>
+                    <p class="stage" aria-live="polite"></p>
+                </div>
+                <div class="lm-info" aria-live="polite"></div>
+                <p class="next">Nächste Station: Paris <span class="arrow">→</span></p>
+            </section>
+
+            <!-- KAPITEL 1.3 PARIS -->
+            <section class="panel ohne" id="paris" data-city="paris" data-nav="linz" data-chap="Kapitel 1 · Paris ohne Wasser" data-scene="city">
+                <div class="scene">
+                    <div class="sky"></div>
+                    <div class="dusts" aria-hidden="true">
+                        <span style="top:38%;animation-duration:9s;animation-delay:0s"></span>
+                        <span style="top:52%;animation-duration:12s;animation-delay:-3s"></span>
+                        <span style="top:61%;animation-duration:8s;animation-delay:-5s"></span>
+                        <span style="top:45%;animation-duration:14s;animation-delay:-8s"></span>
+                        <span style="top:70%;animation-duration:10s;animation-delay:-2s"></span>
+                        <span style="top:57%;animation-duration:16s;animation-delay:-11s"></span>
+                        <span style="top:80%;animation-duration:11s;animation-delay:-6s"></span>
+                        <span style="top:66%;animation-duration:13s;animation-delay:-9s"></span>
+                    </div>
+                    <svg viewBox="0 0 1200 520" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Stilisierte Skyline von Paris mit Eiffelturm und Notre-Dame">
+                        <defs>
+                            <linearGradient id="wgP" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0" stop-color="#3aa0c8"/>
+                                <stop offset="1" stop-color="#17678c"/>
+                            </linearGradient>
+                        </defs>
+                        <circle class="sun" cx="1010" cy="120" r="48"/>
+                        <path class="hill2" d="M-1500 400 H0 C150 330 300 360 450 380 C600 340 800 330 1000 370 C1100 350 1160 360 1200 370 H2700 V470 H-1500Z"/>
+
+                        <g id="skyP"></g>
+                        <g class="lm" data-lm="eiffel" tabindex="0" role="button" aria-label="Eiffelturm">
+                            <path class="ind" d="M468 420 L497 420 Q508 396 520 396 Q532 396 543 420 L572 420 Q548 340 531 250 L526 160 L520 112 L514 160 L509 250 Q492 340 468 420Z"/>
+                            <rect fill="#6b7882" x="503" y="296" width="34" height="6"/>
+                            <rect fill="#6b7882" x="510" y="232" width="20" height="5"/>
+                        </g>
+                        <g class="lm" data-lm="notre" tabindex="0" role="button" aria-label="Notre-Dame">
+                            <path class="wall2" d="M722 352 L730 262 L738 352Z"/>
+                            <rect class="wall2" x="690" y="350" width="80" height="70"/>
+                            <rect class="wall2" x="690" y="306" width="26" height="46"/>
+                            <rect class="wall2" x="744" y="306" width="26" height="46"/>
+                            <rect fill="#5f7480" x="699" y="316" width="5" height="16"/>
+                            <rect fill="#5f7480" x="756" y="316" width="5" height="16"/>
+                            <circle cx="730" cy="378" r="11" fill="#5f7480"/>
+                            <path d="M722 420 V400 A8 8 0 0 1 738 400 V420Z" fill="#5f7480"/>
+                        </g>
+                        <g class="lm" data-lm="arc" tabindex="0" role="button" aria-label="Arc de Triomphe">
+                            <rect class="wall" x="840" y="342" width="80" height="78"/>
+                            <rect class="wall" x="834" y="332" width="92" height="12"/>
+                            <rect fill="rgba(0,0,0,.14)" x="846" y="350" width="68" height="9"/>
+                            <path d="M866 420 V392 A14 14 0 0 1 894 392 V420Z" fill="#2b3b45"/>
+                        </g>
+                        <g class="lm" data-lm="louvre" tabindex="0" role="button" aria-label="Louvre mit Glaspyramide">
+                            <rect class="wall" x="990" y="372" width="200" height="48"/>
+                            <rect fill="#566370" x="986" y="364" width="208" height="9"/>
+                            <rect fill="rgba(0,0,0,.15)" x="1000" y="384" width="180" height="4"/>
+                            <rect fill="rgba(0,0,0,.15)" x="1000" y="400" width="180" height="4"/>
+                            <path d="M1050 420 L1090 370 L1130 420Z" fill="rgba(170,225,240,.88)" stroke="#fff" stroke-width="1.5"/>
+                            <path d="M1070 395 L1110 395 M1060 408 L1120 408 M1090 370 V420" stroke="#fff" stroke-width="1.2" opacity=".8"/>
+                        </g>
+
+                        <rect class="bed" x="-1500" y="420" width="4200" height="40"/>
+                        <rect class="water" x="-1500" y="420" width="4200" height="40" fill="url(#wgP)"/>
+                        <g class="waves" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round">
+                            <path d="M120 432 q20 -6 40 0 t40 0"/>
+                            <path d="M420 444 q20 -6 40 0 t40 0"/>
+                            <path d="M760 434 q20 -6 40 0 t40 0"/>
+                            <path d="M1010 446 q20 -6 40 0 t40 0"/>
+                        </g>
+
+                        <g class="lm" data-lm="pont" tabindex="0" role="button" aria-label="Pariser Brücken">
+                            <rect fill="#cfc5ad" x="110" y="410" width="300" height="10"/>
+                            <rect fill="#b9ae96" x="110" y="420" width="300" height="26"/>
+                            <path d="M126 446 A28 28 0 0 1 182 446Z M196 446 A28 28 0 0 1 252 446Z M266 446 A28 28 0 0 1 322 446Z M336 446 A28 28 0 0 1 392 446Z" fill="rgba(15,35,45,.6)"/>
+                            <rect fill="#3b4a54" x="118" y="394" width="3" height="16"/><circle cx="119.5" cy="392" r="4.5" fill="#ffd166" style="opacity:var(--glow)"/>
+                            <rect fill="#3b4a54" x="190" y="394" width="3" height="16"/><circle cx="191.5" cy="392" r="4.5" fill="#ffd166" style="opacity:var(--glow)"/>
+                            <rect fill="#3b4a54" x="262" y="394" width="3" height="16"/><circle cx="263.5" cy="392" r="4.5" fill="#ffd166" style="opacity:var(--glow)"/>
+                            <rect fill="#3b4a54" x="334" y="394" width="3" height="16"/><circle cx="335.5" cy="392" r="4.5" fill="#ffd166" style="opacity:var(--glow)"/>
+                            <rect fill="#3b4a54" x="402" y="394" width="3" height="16"/><circle cx="403.5" cy="392" r="4.5" fill="#ffd166" style="opacity:var(--glow)"/>
+                        </g>
+
+                        <rect class="ground" x="-1500" y="458" width="4200" height="200"/>
+                        <g class="cracks" fill="none" stroke="#2b1a0d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M80 470 l18 12 l-6 14 M200 465 l-14 16 l10 18 M340 474 l20 10 l14 -10 M520 468 l-10 20 M640 472 l22 8 l8 14 M780 466 l-16 14 l12 16 M900 474 l18 12 M1040 468 l-12 18 l14 10"/>
+                            <path d="M120 440 l14 -8 l12 6 M420 436 l16 6 l-8 10 M700 440 l-14 8 M980 438 l14 -6 l10 8 M250 444 l10 8 M840 446 l-12 6"/>
+                        </g>
+                        <g class="trees">
+                            <rect class="trunk" x="67" y="452" width="6" height="30"/><circle class="leaf" cx="70" cy="438" r="24"/>
+                            <rect class="trunk" x="207" y="458" width="6" height="30"/><circle class="leaf" cx="210" cy="444" r="20"/>
+                            <rect class="trunk" x="637" y="456" width="6" height="30"/><circle class="leaf" cx="640" cy="442" r="22"/>
+                            <rect class="trunk" x="797" y="458" width="6" height="30"/><circle class="leaf" cx="800" cy="443" r="24"/>
+                            <rect class="trunk" x="947" y="456" width="6" height="30"/><circle class="leaf" cx="950" cy="441" r="21"/>
+                            <rect class="trunk" x="1097" y="458" width="6" height="30"/><circle class="leaf" cx="1100" cy="444" r="23"/>
+                        </g>
+                    </svg>
+                </div>
+                <div class="ohne-ui">
+                    <span class="chap">Kapitel 1 · Paris</span>
+                    <h2>Paris ohne Wasser</h2>
+                    <p class="ohne-p">Die Stadt an der Seine: Brücken, Museen, Cafés. Ohne Wasser bleibt von ihrem Zauber nicht viel übrig.</p>
+                    <label class="slider-label" for="daysParis">Ohne Wasser seit: <output class="daysOut">Heute</output></label>
+                    <input type="range" class="days" id="daysParis" min="0" max="30" value="0">
+                    <div class="ui-row"><button class="btn sm play" type="button">Zeit vorspulen</button></div>
+                    <p class="stage" aria-live="polite"></p>
+                </div>
+                <div class="lm-info" aria-live="polite"></div>
+                <p class="next">Weiter nach rechts <span class="arrow">→</span></p>
+                <button class="secret-drop" data-id="2" style="left:58%;top:30%" aria-label="Versteckter Tropfen"></button>
+            </section>
+
+            <!-- ÜBERGANG 2 -->
+            <section class="panel bridge b2" id="bridge2" data-nav="linz" data-chap="Kapitel 1 · Zum Glück nur ein Gedankenspiel" data-scene="ocean">
+                <div class="bridge-in">
+                    <p class="big rv">Zum Glück war das nur ein Gedankenspiel. <em>Noch</em> gibt es Wasser.</p>
+                    <p class="big sub rv">Aber wofür brauchen wir es eigentlich, und wo ist es?</p>
+                    <p class="next rv">Zurück ins Leben <span class="arrow">→</span></p>
+                </div>
+            </section>
+
+            <!-- KAPITEL 2 BEDEUTUNG (HELL) -->
+            <section class="panel story" id="bedeutung" data-chap="Kapitel 2 · Warum wir Wasser brauchen" data-scene="ocean">
+                <div class="story-left">
+                    <span class="chap">Kapitel 2 · Warum wir Wasser brauchen</span>
+                    <div class="story-big" id="storyBig">71 %</div>
+                </div>
                 <div class="story-right">
                     <div class="chips" role="group" aria-label="Fakt auswählen">
                         <button class="chip on" data-step="0">Erde</button>
@@ -308,10 +421,11 @@
                 </div>
             </section>
 
-            <!-- 4 ERDE (3D-GLOBUS) -->
-            <section class="panel erde" id="erde">
+            <!-- KAPITEL 3 ERDE (WELTRAUM) -->
+            <section class="panel erde" id="erde" data-chap="Kapitel 3 · Wo ist das Wasser?" data-scene="ocean">
                 <div class="globe-box"><canvas id="globe" aria-label="Drehbarer Globus aus Punkten"></canvas></div>
                 <div class="erde-text">
+                    <span class="chap">Kapitel 3 · Wo ist das Wasser?</span>
                     <h2 class="rv">Wie viel Wasser bleibt für uns?</h2>
                     <div class="chips modes" role="group" aria-label="Globus-Ansicht">
                         <button class="chip on" data-mode="0">Alles Wasser</button>
@@ -324,11 +438,12 @@
                 <button class="secret-drop" data-id="3" style="left:3%;top:90%" aria-label="Versteckter Tropfen"></button>
             </section>
 
-            <!-- 5 FAKTEN (3D-FLIP-KARTEN) -->
-            <section class="panel auto fakten" id="fakten">
+            <!-- KAPITEL 4 FAKTEN -->
+            <section class="panel auto fakten" id="fakten" data-chap="Kapitel 4 · Zahlen, die zu denken geben" data-scene="stream">
                 <div class="fakten-head">
+                    <span class="chap">Kapitel 4 · Die Zahlen</span>
                     <h2 class="rv">Zahlen, die zu denken geben</h2>
-                    <p class="lead rv">Tippe auf eine Karte und dreh sie um.</p>
+                    <p class="lead rv">Das meiste Wasser ist salzig, der Rest oft unerreichbar. Tippe auf eine Karte und dreh sie um.</p>
                 </div>
                 <div class="cards">
                     <div class="flip tilt" tabindex="0" role="button" aria-pressed="false">
@@ -371,25 +486,31 @@
                 <button class="secret-drop" data-id="4" style="left:36%;top:92%" aria-label="Versteckter Tropfen"></button>
             </section>
 
-            <!-- 6 SPIEL: REGENFANG -->
-            <section class="panel spiel" id="spiel">
+            <!-- KAPITEL 5 REGENFANG (NACHT) -->
+            <section class="panel spiel" id="spiel" data-chap="Kapitel 5 · Deine Aufgabe: Regen fangen" data-scene="rain">
                 <div class="spiel-text">
+                    <span class="chap">Kapitel 5 · Deine Aufgabe</span>
                     <h2 class="rv">Regenfang</h2>
-                    <p class="lead rv">Fang sauberes Regenwasser mit dem Eimer. Braune Tropfen sind verschmutzt: lass sie fallen!</p>
+                    <p class="lead rv">Genug gerechnet, jetzt bist du dran. Fang sauberes Regenwasser mit dem Eimer. Braune Tropfen sind verschmutzt, lass sie fallen!</p>
+                    <ul class="badges" id="badges" aria-label="Abzeichen">
+                        <li><i></i>Bachwächter <small>12 L</small></li>
+                        <li><i></i>Flusshüter <small>28 L</small></li>
+                        <li><i></i>Ozeanhüter <small>45 L</small></li>
+                    </ul>
                     <p class="score">Liter: <b id="gScore">0</b> · Zeit: <b id="gTime">40</b> s · Rekord: <b id="gBest">0</b></p>
-                    <p class="small">Bewege Maus oder Finger über das Spielfeld.</p>
+                    <p class="small">Bei 12, 28 und 45 Litern rollt eine Welle über den Bildschirm. Bewege Maus oder Finger über das Spielfeld.</p>
                 </div>
                 <div class="game-box">
                     <canvas id="game" aria-label="Spiel: Regentropfen mit dem Eimer fangen"></canvas>
                     <div class="overlay" id="gOverlay">
                         <p id="gMsg">Bereit für den Regen?</p>
-                        <button class="btn" id="gStart">Start</button>
+                        <button class="btn" id="gStart" type="button">Start</button>
                     </div>
                 </div>
             </section>
 
-            <!-- 7 KREISLAUF -->
-            <section class="panel kreis" id="kreislauf">
+            <!-- KAPITEL 6 KREISLAUF (HELL) -->
+            <section class="panel kreis" id="kreislauf" data-chap="Kapitel 6 · Der Kreislauf" data-scene="forest">
                 <div class="cycle-box">
                     <svg viewBox="0 0 700 460" id="cycle" role="img" aria-label="Der Wasserkreislauf mit vier anklickbaren Stationen">
                         <circle cx="90" cy="80" r="34" fill="#ffd166"/>
@@ -420,17 +541,19 @@
                     </svg>
                 </div>
                 <div class="cycle-text">
-                    <h2 class="rv">Der Kreislauf</h2>
+                    <span class="chap">Kapitel 6 · Der Kreislauf</span>
+                    <h2 class="rv">Es geht nie verloren</h2>
                     <p class="lead rv" id="cycleTitle"></p>
                     <p class="cycle-p" id="cycleText" aria-live="polite"></p>
                     <p class="small">Klicke die vier Zahlen im Bild an.</p>
                 </div>
-                <button class="secret-drop" data-id="5" style="left:30%;top:90%" aria-label="Versteckter Tropfen"></button>
+                <button class="secret-drop dark" data-id="5" style="left:30%;top:90%" aria-label="Versteckter Tropfen"></button>
             </section>
 
-            <!-- 8 NUTZUNG (3D-KARTEN) -->
-            <section class="panel auto nutzung" id="nutzung">
+            <!-- KAPITEL 7 NUTZUNG (WALD) -->
+            <section class="panel auto nutzung" id="nutzung" data-chap="Kapitel 7 · Wasser klug nutzen" data-scene="forest">
                 <div class="nutz-head">
+                    <span class="chap">Kapitel 7 · Klug nutzen</span>
                     <h2 class="rv">Wasser klug nutzen</h2>
                     <p class="lead rv">Sinnvolle Nutzung heißt nicht Verzicht, sondern Effizienz und Kreislaufdenken.</p>
                     <p class="small">Fahr mit der Maus über die Karten.</p>
@@ -444,26 +567,24 @@
                 <button class="secret-drop" data-id="6" style="left:2%;top:92%" aria-label="Versteckter Tropfen"></button>
             </section>
 
-            <!-- 9 DUELL -->
-            <section class="panel duel" id="vergleich">
-                <h2 class="rv">Mehr oder weniger?</h2>
-                <p class="lead rv">Wie viel virtuelles Wasser steckt in Dingen des Alltags? Rate, ob B mehr oder weniger braucht als A.</p>
+            <!-- KAPITEL 8 DUELL (SONNIG) -->
+            <section class="panel duel" id="vergleich" data-chap="Kapitel 8 · Das Duell" data-scene="stream">
+                <span class="chap">Kapitel 8 · Das Duell</span>
+                <h2 class="rv">Welche Karte braucht mehr Wasser?</h2>
+                <p class="lead rv">Das meiste Wasser steckt unsichtbar in den Dingen des Alltags. Klicke die Karte, die deiner Meinung nach mehr verbraucht.</p>
                 <div class="duel-row">
-                    <div class="dcard tilt"><small>A</small><h3 id="dAName"></h3><div class="dval"><span id="dAVal"></span> L</div></div>
+                    <button class="dcard tilt" id="dA" type="button"><small>Karte A</small><h3 id="dAName"></h3><div class="dval"><span id="dAVal">?</span> L</div><span class="dflag">braucht mehr</span></button>
                     <div class="vs">VS</div>
-                    <div class="dcard tilt"><small>B</small><h3 id="dBName"></h3><div class="dval"><span id="dBVal">?</span> L</div></div>
-                </div>
-                <div class="duel-actions">
-                    <button class="btn" id="dMore">B braucht mehr</button>
-                    <button class="btn alt" id="dLess">B braucht weniger</button>
+                    <button class="dcard tilt" id="dB" type="button"><small>Karte B</small><h3 id="dBName"></h3><div class="dval"><span id="dBVal">?</span> L</div><span class="dflag">braucht mehr</span></button>
                 </div>
                 <p class="duel-stat" aria-live="polite">Serie: <b id="dStreak">0</b> · Rekord: <b id="dBest">0</b> <span id="dMsg"></span></p>
                 <p class="small">Richtwerte nach gängigen Wasserfußabdruck-Angaben, je nach Quelle unterschiedlich.</p>
             </section>
 
-            <!-- 10 KI (Leck-Detektiv) -->
-            <section class="panel ai" id="ki">
+            <!-- KAPITEL 9 KI (HELL, RASTER) -->
+            <section class="panel ai" id="ki" data-chap="Kapitel 9 · KI und Wasser" data-scene="ai">
                 <div class="ai-text">
+                    <span class="chap">Kapitel 9 · KI und Wasser</span>
                     <h2 class="rv">KI und Wasser</h2>
                     <p class="lead rv">KI kann Wasser schützen: Sie erkennt Lecks in Leitungen, sagt Dürren voraus und steuert Bewässerung. Sie braucht aber selbst Wasser, denn Rechenzentren werden damit gekühlt. Deshalb zählt auch hier jeder Liter.</p>
                     <p class="small">Probiere es selbst: Finde die undichten Stellen im Rohrnetz, erst auf eigene Faust, dann mit dem KI-Scan.</p>
@@ -483,8 +604,8 @@
                         <div class="loss"><span>Wasserverlust</span><div class="loss-track"><i id="lossBar"></i></div></div>
                         <p>Lecks repariert: <b id="leakCnt">0 / 6</b></p>
                         <div class="leak-actions">
-                            <button class="btn" id="scanBtn">KI-Scan starten</button>
-                            <button class="btn alt" id="leakReset">Neu starten</button>
+                            <button class="btn" id="scanBtn" type="button">KI-Scan starten</button>
+                            <button class="btn alt" id="leakReset" type="button">Neu starten</button>
                         </div>
                         <p class="leak-msg" id="leakMsg" aria-live="polite">Suche tropfende Stellen und klicke sie an.</p>
                     </div>
@@ -492,11 +613,12 @@
                 <button class="secret-drop dark" data-id="7" style="left:48%;top:90%" aria-label="Versteckter Tropfen"></button>
             </section>
 
-            <!-- 11 TIPPS (3D-WÜRFEL) -->
-            <section class="panel tipps" id="tipps">
+            <!-- KAPITEL 10 TIPPS (DÄMMERUNG) -->
+            <section class="panel tipps" id="tipps" data-chap="Kapitel 10 · Tipps für jeden Tag" data-scene="forest">
                 <div class="tipps-text">
+                    <span class="chap">Kapitel 10 · Deine Rolle</span>
                     <h2 class="rv">Tipps für jeden Tag</h2>
-                    <p class="lead rv">Dreh den Würfel: Jede Seite verrät einen Spartipp.</p>
+                    <p class="lead rv">Du hast die Zahlen gesehen und den Kreislauf verstanden. Jetzt kommt das, was du morgen schon tun kannst. Dreh den Würfel: Jede Seite verrät einen Spartipp.</p>
                     <p class="small">Ziehen zum Drehen. Er dreht sich auch von allein.</p>
                 </div>
                 <div class="cube-scene" id="cubeScene">
@@ -512,14 +634,15 @@
                 <button class="secret-drop" data-id="8" style="left:90%;top:14%" aria-label="Versteckter Tropfen"></button>
             </section>
 
-            <!-- 12 FINALE -->
-            <section class="panel finale" id="finale">
+            <!-- EPILOG -->
+            <section class="panel finale" id="finale" data-chap="Epilog · Die Quelle" data-scene="finale">
                 <div class="finale-main">
+                    <span class="chap">Epilog · Die Quelle</span>
                     <h2 class="rv">Die Quelle ist erreicht.</h2>
-                    <p class="lead rv">Wasser ist kein Selbstverständnis. Jeder Liter, den wir klug nutzen, bleibt für jemanden übrig.</p>
+                    <p class="lead rv">Die Reise begann mit einem Tropfen. Du hast drei Städte ohne Wasser gesehen, Zahlen, Kreisläufe und Wege, klug zu sparen. Wasser ist keine Selbstverständlichkeit. Jeder Liter, den wir klug nutzen, bleibt für jemanden übrig.</p>
                     <div class="finale-actions">
-                        <button class="btn" id="backTop">Zurück zum Anfang</button>
-                        <button class="btn alt" id="resetDrops">Tropfen zurücksetzen</button>
+                        <button class="btn" id="backTop" type="button">Zurück zum Anfang</button>
+                        <button class="btn alt" id="resetDrops" type="button">Tropfen zurücksetzen</button>
                     </div>
                     <p class="secret">Bonus freigeschaltet: Du hast alle Tropfen gefunden! Tippe auf der Tastatur »regen« und lehn dich zurück.</p>
                     <footer class="foot">

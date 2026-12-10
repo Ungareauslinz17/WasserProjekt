@@ -4,8 +4,11 @@
     --sea: #0b4f6c;
     --aqua: #5fd4d6;
     --foam: #e8f6f7;
+    --on-acc: #031a2b;
     --wl: 0;
     --vw: 1vw;
+    --serif: Georgia, "Times New Roman", serif;
+    --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 }
 * { margin: 0; padding: 0; box-sizing: border-box; }
 html { font-size: 16px; scrollbar-width: none; }
@@ -21,9 +24,16 @@ a { color: inherit; text-decoration: none; }
 button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
 h1, h2, h3 { line-height: 1.05; letter-spacing: -0.03em; }
 h2 { font-size: clamp(2.2rem, 5vw, 4.8rem); font-weight: 800; }
-.lead { font-size: 1.2rem; max-width: 36rem; opacity: 0.85; }
-.small { font-size: 0.9rem; opacity: 0.7; }
+.lead { font-size: 1.2rem; max-width: 36rem; opacity: 0.88; }
+.small { font-size: 0.9rem; opacity: 0.72; }
 a:focus-visible, input:focus-visible, button:focus-visible, [tabindex]:focus-visible { outline: 3px solid var(--aqua); outline-offset: 3px; }
+
+/* Kapitel-Label */
+.chap {
+    display: inline-block; margin-bottom: 1rem;
+    font-size: 0.78rem; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--aqua);
+}
+.chap::before { content: ""; display: inline-block; width: 1.6rem; height: 2px; margin-right: 0.6rem; vertical-align: middle; background: currentColor; }
 
 /* ============ Fortschritt, Wasserspiegel, Hintergrund ============ */
 .progress { position: fixed; top: 0; left: 0; height: 0.25rem; width: calc(var(--wl) * 100%); background: var(--aqua); z-index: 1100; }
@@ -35,7 +45,7 @@ a:focus-visible, input:focus-visible, button:focus-visible, [tabindex]:focus-vis
 .waterlevel {
     position: fixed; left: 0; bottom: 0; width: 100%;
     height: calc(var(--wl) * 100vh);
-    background: linear-gradient(to top, rgba(95, 212, 214, 0.22), rgba(95, 212, 214, 0.03));
+    background: linear-gradient(to top, rgba(95, 212, 214, 0.2), rgba(95, 212, 214, 0.02));
     pointer-events: none; z-index: 2;
 }
 .bubbles { position: fixed; inset: 0; z-index: 3; pointer-events: none; overflow: hidden; }
@@ -47,7 +57,7 @@ a:focus-visible, input:focus-visible, button:focus-visible, [tabindex]:focus-vis
 }
 @keyframes rise { to { transform: translateY(-125vh); } }
 
-/* ============ Topbar, HUD, Toast ============ */
+/* ============ Topbar, Dock, HUD, Toast ============ */
 .topbar {
     position: fixed; top: 0; left: 0; width: 100%;
     display: flex; justify-content: space-between; align-items: center;
@@ -55,20 +65,29 @@ a:focus-visible, input:focus-visible, button:focus-visible, [tabindex]:focus-vis
 }
 .logo { font-weight: 800; font-size: 1.5rem; }
 .topbar nav { display: flex; gap: 1.2rem; }
-.topbar nav a { font-size: 0.9rem; opacity: 0.7; transition: opacity 0.2s; }
+.topbar nav a { font-size: 0.9rem; opacity: 0.7; transition: opacity 0.2s; white-space: nowrap; }
 .topbar nav a:hover, .topbar nav a:focus-visible, .topbar nav a.active { opacity: 1; text-decoration: underline; text-underline-offset: 0.3rem; }
 
-.hud {
-    position: fixed; right: 1.2rem; bottom: 1.2rem; z-index: 1100;
+.dock { position: fixed; left: 1.2rem; bottom: 1.2rem; z-index: 1100; display: flex; align-items: center; gap: 0.7rem; }
+.snd, .chapNow, .hud {
     display: flex; align-items: center; gap: 0.6rem;
     padding: 0.5rem 1rem; border-radius: 3rem;
-    background: rgba(3, 26, 43, 0.75); backdrop-filter: blur(0.6rem);
-    border: 1px solid rgba(95, 212, 214, 0.4);
-    font-size: 0.95rem;
+    background: rgba(3, 26, 43, 0.8); backdrop-filter: blur(0.6rem); -webkit-backdrop-filter: blur(0.6rem);
+    border: 1px solid rgba(95, 212, 214, 0.4); color: var(--foam); font-size: 0.92rem;
 }
-.hud-drop, .secret-drop {
-    border-radius: 50% 0 50% 50%; transform: rotate(-45deg); background: var(--aqua);
-}
+.snd { cursor: pointer; transition: background 0.2s; }
+.snd:hover { background: rgba(11, 79, 108, 0.9); }
+.chapNow { font-size: 0.82rem; max-width: 22rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+.chapNow:empty { display: none; }
+.eq { display: inline-flex; gap: 2px; align-items: flex-end; height: 0.9rem; }
+.eq i { width: 3px; height: 25%; background: var(--aqua); border-radius: 2px; }
+body.snd-on .eq i { animation: eq 0.9s ease-in-out infinite; }
+.eq i:nth-child(2) { animation-delay: -0.3s; }
+.eq i:nth-child(3) { animation-delay: -0.6s; }
+@keyframes eq { 0%, 100% { height: 25%; } 50% { height: 100%; } }
+
+.hud { position: fixed; right: 1.2rem; bottom: 1.2rem; z-index: 1100; }
+.hud-drop, .secret-drop { border-radius: 50% 0 50% 50%; transform: rotate(-45deg); background: var(--aqua); }
 .hud-drop { width: 0.9rem; height: 0.9rem; display: inline-block; }
 .toast {
     position: fixed; left: 50%; bottom: 1.4rem; z-index: 1200;
@@ -84,7 +103,8 @@ a:focus-visible, input:focus-visible, button:focus-visible, [tabindex]:focus-vis
     transform: translate(-50%, -50%) scale(1); animation: rip 0.8s ease-out forwards;
 }
 @keyframes rip { to { transform: translate(-50%, -50%) scale(14); opacity: 0; } }
-.rain { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1500; pointer-events: none; }
+.rain, .wavefx { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1500; pointer-events: none; }
+.wavefx { z-index: 1600; }
 
 /* ============ Horizontaler Scroll ============ */
 .hwrap { position: fixed; inset: 0; overflow: hidden; z-index: 1; }
@@ -99,7 +119,7 @@ a:focus-visible, input:focus-visible, button:focus-visible, [tabindex]:focus-vis
 
 /* Versteckte Tropfen */
 .secret-drop {
-    position: absolute; width: 1.5rem; height: 1.5rem; z-index: 20; opacity: 0.28;
+    position: absolute; width: 1.5rem; height: 1.5rem; z-index: 20; opacity: 0.3;
     transition: transform 0.25s, opacity 0.25s, box-shadow 0.25s;
 }
 .secret-drop:hover, .secret-drop:focus-visible { opacity: 1; transform: rotate(-45deg) scale(1.5); box-shadow: 0 0 1.4rem var(--aqua); }
@@ -113,43 +133,69 @@ a:focus-visible, input:focus-visible, button:focus-visible, [tabindex]:focus-vis
 /* Buttons / Chips */
 .btn {
     display: inline-block; padding: 0.8rem 1.6rem; border-radius: 3rem; font-weight: 700;
-    background: var(--aqua); color: var(--deep); transition: transform 0.25s, box-shadow 0.25s;
+    background: var(--aqua); color: var(--on-acc); transition: transform 0.25s, box-shadow 0.25s;
 }
+.btn.sm { padding: 0.45rem 1.1rem; font-size: 0.9rem; }
 .btn:hover:not(:disabled) { transform: translateY(-0.15rem); box-shadow: 0 0.6rem 1.6rem rgba(95, 212, 214, 0.4); }
 .btn:disabled { opacity: 0.5; cursor: wait; }
 .btn.alt { background: transparent; color: inherit; border: 2px solid currentColor; }
-.chips { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.chips { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 1.4rem; }
 .chip { padding: 0.5rem 1.1rem; border-radius: 2rem; border: 2px solid var(--aqua); color: var(--aqua); font-weight: 700; transition: background 0.2s, color 0.2s; }
-.chip.on { background: var(--aqua); color: var(--deep); }
+.chip.on { background: var(--aqua); color: var(--on-acc); }
 
-/* 3D-Tilt */
+/* 3D-Neigung */
 .tilt {
-    transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(var(--sc, 1));
     transform-style: preserve-3d; transition: transform 0.15s ease-out;
 }
 
-/* ============ 1 Hero ============ */
+/* ============ Prolog: Labor, mystisch ============ */
 .hero {
+    --aqua: #8fe8ee;
     flex-direction: row; align-items: center; justify-content: space-between; gap: 4vw;
-    background: radial-gradient(ellipse at 75% 20%, var(--sea), transparent 60%), var(--deep);
+    background:
+        radial-gradient(circle at 78% 28%, rgba(150, 95, 255, 0.35), transparent 52%),
+        radial-gradient(circle at 12% 88%, rgba(0, 200, 200, 0.22), transparent 48%),
+        var(--deep);
 }
+.hero::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='100' viewBox='0 0 56 100'%3E%3Cpath d='M28 66L0 50L0 16L28 0L56 16L56 50L28 66L28 100' fill='none' stroke='white' stroke-opacity='.08'/%3E%3Cpath d='M28 0L28 34L0 50L0 84L28 100L56 84L56 50L28 34' fill='none' stroke='white' stroke-opacity='.08'/%3E%3C/svg%3E");
+    -webkit-mask-image: radial-gradient(circle at 70% 40%, #000, transparent 75%);
+    mask-image: radial-gradient(circle at 70% 40%, #000, transparent 75%);
+    animation: hexGlow 8s ease-in-out infinite alternate;
+}
+@keyframes hexGlow { from { opacity: 0.5; } to { opacity: 1; } }
 .hero-text { max-width: 52rem; z-index: 2; }
-.kicker { text-transform: uppercase; letter-spacing: 0.25em; font-size: 0.85rem; color: var(--aqua); margin-bottom: 1.2rem; }
-.hero h1 { font-size: clamp(3rem, 8.5vw, 8rem); font-weight: 900; margin-bottom: 1.8rem; }
-.hero-p { font-size: 1.25rem; max-width: 32rem; opacity: 0.85; }
-.hint { margin-top: 2rem; font-weight: 700; color: var(--aqua); }
+.hero h1 { font-size: clamp(3rem, 8.2vw, 7.6rem); font-weight: 900; margin-bottom: 1.6rem; }
+.hero-p { font-size: 1.2rem; max-width: 34rem; opacity: 0.88; }
+.hero-actions { display: flex; align-items: center; gap: 1.4rem; flex-wrap: wrap; margin-top: 2rem; }
+.hint { font-weight: 700; color: var(--aqua); }
 .arrow { display: inline-block; animation: nudge 1.2s ease-in-out infinite; }
 @keyframes nudge { 50% { transform: translateX(0.6rem); } }
 .mol-box { flex: 0 0 auto; width: min(34rem, 40%); text-align: center; z-index: 2; }
 .mol-box canvas { width: 100%; aspect-ratio: 1; cursor: grab; touch-action: pan-y; display: block; }
 .mol-cap { min-height: 3rem; font-size: 0.95rem; opacity: 0.85; }
-.drop { position: absolute; border-radius: 50% 0 50% 50%; transform: rotate(-45deg); background: var(--aqua); opacity: 0.25; pointer-events: none; }
+.drop { position: absolute; border-radius: 50% 0 50% 50%; transform: rotate(-45deg); background: var(--aqua); opacity: 0.2; pointer-events: none; }
 .d1 { width: 20vw; height: 20vw; right: 4vw; top: 12vh; }
-.d2 { width: 8vw; height: 8vw; left: 48vw; top: 62vh; opacity: 0.4; }
-.d3 { width: 34vw; height: 34vw; right: -10vw; bottom: -14vw; opacity: 0.12; }
+.d2 { width: 8vw; height: 8vw; left: 48vw; top: 62vh; opacity: 0.35; }
+.d3 { width: 34vw; height: 34vw; right: -10vw; bottom: -14vw; opacity: 0.1; }
 
-/* ============ 2 Linz ohne Wasser ============ */
+/* ============ Übergänge (Serif, erzählend) ============ */
+.bridge { width: calc(var(--vw) * 72); justify-content: center; }
+.bridge-in { max-width: 46rem; }
+.bridge .big { font-family: var(--serif); font-size: clamp(1.9rem, 3.9vw, 3.6rem); line-height: 1.2; letter-spacing: -0.01em; font-weight: 400; margin-bottom: 1.4rem; }
+.bridge .big.sub { font-style: italic; opacity: 0.85; font-size: clamp(1.5rem, 2.8vw, 2.4rem); }
+.bridge em { color: var(--aqua); font-style: italic; }
+.bridge .next { margin-top: 2rem; font-weight: 700; color: var(--aqua); letter-spacing: 0.04em; }
+.b1 { background: linear-gradient(90deg, var(--deep), #0a3552 65%, #1e6d93); }
+.b2 { background: linear-gradient(90deg, #30200f, #0a3d57 60%, #0b4f6c); }
+
+/* ============ Kapitel 1: Städte ============ */
 .ohne { padding: 0; display: block; background: #000; }
+#linz { --card: rgba(3, 26, 43, 0.66); --cardb: rgba(232, 246, 247, 0.2); }
+#tokyo { --aqua: #ff9db8; --card: rgba(38, 12, 44, 0.7); --cardb: rgba(255, 157, 184, 0.45); }
+#paris { --aqua: #ffd27a; --card: rgba(46, 28, 12, 0.72); --cardb: rgba(255, 210, 122, 0.45); }
 .scene {
     position: absolute; inset: 0;
     --dry: 0; --glow: 1; --smoke: 1;
@@ -157,7 +203,7 @@ a:focus-visible, input:focus-visible, button:focus-visible, [tabindex]:focus-vis
     --hill: rgb(58, 130, 84); --hill2: rgb(40, 100, 110);
     --grass: rgb(72, 150, 86); --leaf: rgb(56, 140, 70); --bed: rgb(60, 78, 70);
     --wall: rgb(236, 226, 205); --wall2: rgb(176, 182, 188); --bld: rgb(124, 140, 150);
-    --sunc: rgb(255, 244, 176);
+    --sunc: rgb(255, 244, 176); --fuji: rgb(96, 112, 160);
 }
 .scene .sky { position: absolute; inset: 0; background: linear-gradient(var(--sky1), var(--sky2) 85%); }
 .scene svg { position: absolute; left: 0; bottom: 0; width: 100%; height: 62%; overflow: visible; }
@@ -176,7 +222,7 @@ a:focus-visible, input:focus-visible, button:focus-visible, [tabindex]:focus-vis
 .puff.p3 { animation-delay: -2s; }
 @keyframes puff { from { transform: translateY(0) scale(1); opacity: 0.9; } to { transform: translateY(-40px) scale(1.8); opacity: 0; } }
 .water { transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(calc(1 - var(--dry) * 0.98)); transition: transform 0.25s; }
-.waves { opacity: calc(1 - var(--dry) * 1.4); animation: waveMove 5s linear infinite; }
+.waves { opacity: calc(0.45 - var(--dry) * 0.6); animation: waveMove 5s linear infinite; }
 @keyframes waveMove { to { transform: translateX(80px); } }
 .cracks { opacity: var(--dry); }
 .trunk { fill: #5a3d25; }
@@ -188,42 +234,57 @@ a:focus-visible, input:focus-visible, button:focus-visible, [tabindex]:focus-vis
 @keyframes dust { from { transform: translateX(-10vw); } to { transform: translateX(110vw); } }
 
 .ohne-ui, .lm-info {
-    position: absolute; top: 5.6rem; z-index: 5; padding: 1.2rem 1.4rem; border-radius: 1.2rem;
-    background: rgba(3, 26, 43, 0.62); backdrop-filter: blur(0.6rem);
-    border: 1px solid rgba(232, 246, 247, 0.18);
+    position: absolute; top: 5.4rem; z-index: 5; padding: 1.2rem 1.4rem; border-radius: 1.2rem;
+    background: var(--card, rgba(3, 26, 43, 0.66)); backdrop-filter: blur(0.6rem); -webkit-backdrop-filter: blur(0.6rem);
+    border: 1px solid var(--cardb, rgba(232, 246, 247, 0.2));
 }
 .ohne-ui { left: 4vw; max-width: 30rem; }
+.ohne-ui .chap { margin-bottom: 0.5rem; }
 .ohne-ui h2 { font-size: clamp(1.8rem, 3.2vw, 2.8rem); margin-bottom: 0.6rem; }
-.ohne-ui .chips { gap: 0.4rem; margin-bottom: 0.8rem; }
-.ohne-ui .chip { padding: 0.25rem 1rem; }
-.ohne-p { font-size: 0.95rem; opacity: 0.85; margin-bottom: 0.8rem; }
+.ohne-p { font-size: 0.95rem; opacity: 0.88; margin-bottom: 0.9rem; }
 .slider-label { display: block; font-weight: 700; margin-bottom: 0.3rem; }
 .ohne-ui input[type=range] { width: 100%; accent-color: var(--aqua); }
-.stage { margin-top: 0.7rem; min-height: 5.6rem; font-size: 0.98rem; }
+.ui-row { margin: 0.5rem 0 0.2rem; }
+.stage { margin-top: 0.6rem; min-height: 5.4rem; font-family: var(--mono); font-size: 0.88rem; line-height: 1.5; border-left: 3px solid var(--aqua); padding-left: 0.8rem; }
 .lm-info { right: 4vw; width: min(22rem, 34vw); font-size: 0.95rem; }
 .lm-info strong { display: block; font-size: 1.15rem; margin-bottom: 0.3rem; color: var(--aqua); }
 .lm-info span { display: block; margin-top: 0.3rem; }
 .lm-info .dry { color: #ffd6a0; }
+.ohne .next { position: absolute; left: 50%; bottom: 1.1rem; transform: translateX(-50%); z-index: 5; font-weight: 700; color: #fff; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6); white-space: nowrap; }
 
-/* ============ 3 Bedeutung ============ */
-.story { flex-direction: row; align-items: center; justify-content: space-between; gap: 4vw; background: var(--deep); }
-.story-big { font-size: clamp(5rem, 20vw, 18rem); font-weight: 900; letter-spacing: -0.05em; color: var(--aqua); white-space: nowrap; }
+/* ============ Kapitel 2: Bedeutung (hell) ============ */
+.story {
+    --aqua: var(--sea); --on-acc: var(--foam);
+    flex-direction: row; align-items: center; justify-content: space-between; gap: 4vw;
+    background: radial-gradient(circle at 20% 30%, #ffffff, var(--foam) 60%, #cfe9ee);
+    color: var(--deep);
+}
+.story-big {
+    font-size: clamp(5rem, 20vw, 18rem); font-weight: 900; letter-spacing: -0.05em; white-space: nowrap; line-height: 1;
+    background: linear-gradient(120deg, var(--sea), #2aa5b8); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
 .story-big.pop { animation: pop 0.5s cubic-bezier(.2, .9, .2, 1); }
 @keyframes pop { from { opacity: 0; transform: translateY(2rem) scale(0.9); } to { opacity: 1; transform: none; } }
 .story-right { width: min(30rem, 42%); }
-.chips { margin-bottom: 1.4rem; }
 .story-text { font-size: 1.25rem; margin-bottom: 1rem; min-height: 11rem; }
 .story-text strong { display: block; font-size: 1.8rem; margin-bottom: 0.5rem; }
 
-/* ============ 4 Erde ============ */
-.erde { flex-direction: row; align-items: center; gap: 4vw; background: radial-gradient(circle at 25% 50%, var(--sea), var(--deep) 65%); }
+/* ============ Kapitel 3: Erde (Weltraum) ============ */
+.erde {
+    flex-direction: row; align-items: center; gap: 4vw;
+    background:
+        radial-gradient(1px 1px at 20px 30px, #fff, transparent), radial-gradient(1.5px 1.5px at 90px 140px, #cfeff5, transparent),
+        radial-gradient(1px 1px at 160px 60px, #fff, transparent), radial-gradient(1px 1px at 220px 190px, #fff, transparent),
+        radial-gradient(circle at 28% 50%, #0b4f6c 0%, #04243a 40%, #010a12 80%);
+    background-size: 260px 260px, 260px 260px, 260px 260px, 260px 260px, 100% 100%;
+}
 .globe-box { flex: 0 0 auto; width: min(68vh, 44vw); aspect-ratio: 1; }
 .globe-box canvas { width: 100%; height: 100%; cursor: grab; touch-action: pan-y; display: block; }
 .erde-text { max-width: 34rem; }
 .erde-text h2 { margin-bottom: 1.4rem; }
 .globe-text { font-size: 1.2rem; margin: 0 0 1rem; min-height: 6rem; }
 
-/* ============ 5 Fakten ============ */
+/* ============ Kapitel 4: Fakten ============ */
 .fakten { flex-direction: row; align-items: center; gap: 6vw; background: var(--sea); padding-left: 6vw; }
 .fakten-head { flex: 0 0 auto; width: min(28rem, 40vw); }
 .fakten-head .lead { margin-top: 1.2rem; }
@@ -243,11 +304,21 @@ a:focus-visible, input:focus-visible, button:focus-visible, [tabindex]:focus-vis
 .num { display: block; font-size: clamp(3rem, 5.5vw, 5rem); font-weight: 900; line-height: 1; letter-spacing: -0.04em; color: var(--aqua); transform: translateZ(50px); }
 .face small { margin-top: 1.4rem; opacity: 0.6; }
 
-/* ============ 6 Regenfang ============ */
-.spiel { flex-direction: row; align-items: center; gap: 4vw; background: linear-gradient(120deg, var(--deep), #07304a); }
-.spiel-text { flex: 0 0 auto; width: min(26rem, 34vw); }
-.spiel-text .lead { margin: 1rem 0 1.4rem; }
+/* ============ Kapitel 5: Regenfang (Nacht) ============ */
+.spiel {
+    flex-direction: row; align-items: center; gap: 4vw;
+    background:
+        repeating-linear-gradient(105deg, rgba(255, 255, 255, 0.025) 0 2px, transparent 2px 30px),
+        linear-gradient(120deg, #070d26, #101c45 55%, #0b2a47);
+}
+.spiel-text { flex: 0 0 auto; width: min(27rem, 35vw); }
+.spiel-text .lead { margin: 1rem 0 1.2rem; }
 .score { font-size: 1.1rem; margin-bottom: 0.6rem; }
+.badges { list-style: none; display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0 0 1rem; }
+.badges li { display: flex; align-items: center; gap: 0.45rem; padding: 0.3rem 0.8rem; border-radius: 2rem; border: 1px solid rgba(95, 212, 214, 0.35); font-size: 0.85rem; opacity: 0.5; transition: opacity 0.4s, background 0.4s; }
+.badges li small { opacity: 0.7; }
+.badges li i { width: 0.7rem; height: 0.7rem; border-radius: 50% 0 50% 50%; transform: rotate(-45deg); background: currentColor; }
+.badges li.got { opacity: 1; background: rgba(95, 212, 214, 0.2); border-color: var(--aqua); box-shadow: 0 0 1.2rem rgba(95, 212, 214, 0.35); }
 .game-box {
     position: relative; flex: 1; height: min(100%, 68vh); border-radius: 1.5rem; overflow: hidden;
     background: linear-gradient(#143b57, #0a2338); border: 1px solid rgba(95, 212, 214, 0.35);
@@ -256,10 +327,14 @@ a:focus-visible, input:focus-visible, button:focus-visible, [tabindex]:focus-vis
 .overlay { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 1.2rem; align-items: center; justify-content: center; background: rgba(3, 26, 43, 0.7); font-size: 1.4rem; font-weight: 700; text-align: center; padding: 1rem; }
 .overlay.hide { display: none; }
 
-/* ============ 7 Kreislauf ============ */
-.kreis { flex-direction: row; align-items: center; gap: 4vw; background: #07405c; }
+/* ============ Kapitel 6: Kreislauf (hell, Himmel) ============ */
+.kreis {
+    --aqua: var(--sea); --on-acc: var(--foam);
+    flex-direction: row; align-items: center; gap: 4vw;
+    background: linear-gradient(120deg, #e6f6fb, #c4e8f3 70%, #a8dcec); color: var(--deep);
+}
 .cycle-box { flex: 0 0 auto; width: min(60%, 90vh); }
-.cycle-box svg { width: 100%; height: auto; display: block; border-radius: 1.5rem; background: linear-gradient(#2b87b3, #9edcec); }
+.cycle-box svg { width: 100%; height: auto; display: block; border-radius: 1.5rem; background: linear-gradient(#2b87b3, #9edcec); box-shadow: 0 1.4rem 3rem rgba(11, 79, 108, 0.3); }
 .flow { stroke-dasharray: 2 12; animation: dash 1.2s linear infinite; transition: stroke-width 0.3s; }
 @keyframes dash { to { stroke-dashoffset: -28; } }
 .flow.hl { stroke-width: 8; filter: drop-shadow(0 0 6px #fff); }
@@ -268,53 +343,81 @@ a:focus-visible, input:focus-visible, button:focus-visible, [tabindex]:focus-vis
 .rays { transform-box: fill-box; transform-origin: center; animation: spin 20s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .hs { cursor: pointer; }
-.hs circle { fill: var(--aqua); stroke: #fff; stroke-width: 2; transform-box: fill-box; transform-origin: center; }
-.hs text { fill: var(--deep); font-weight: 800; font-size: 16px; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.hs circle { fill: #5fd4d6; stroke: #fff; stroke-width: 2; transform-box: fill-box; transform-origin: center; }
+.hs text { fill: #031a2b; font-weight: 800; font-size: 16px; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
 .hs.on circle { animation: pulse 1s ease-in-out infinite; }
 @keyframes pulse { 50% { transform: scale(1.25); opacity: 0.75; } }
 .cycle-text { max-width: 28rem; }
 .cycle-text h2 { margin-bottom: 1rem; }
 .cycle-p { font-size: 1.15rem; margin: 1rem 0; min-height: 8rem; }
 
-/* ============ 8 Nutzung ============ */
-.nutzung { flex-direction: row; align-items: center; gap: 6vw; background: var(--deep); }
+/* ============ Kapitel 7: Nutzung (Wald, grün) ============ */
+.nutzung {
+    --aqua: #8de3b0;
+    flex-direction: row; align-items: center; gap: 6vw;
+    background: radial-gradient(circle at 15% 20%, #1c6b4f, #0b2f26 65%, #07201a);
+}
 .nutz-head { flex: 0 0 auto; width: min(28rem, 40vw); }
 .nutz-head .lead { margin: 1.2rem 0; }
 .ucards { display: flex; gap: 2.5rem; align-items: center; }
 .ucard {
-    flex: 0 0 auto; width: 22rem; padding: 2rem; border-radius: 1.5rem;
-    background: linear-gradient(160deg, #0d4a68, #072b40); border: 1px solid rgba(95, 212, 214, 0.3);
+    flex: 0 0 auto; width: 22rem; padding: 2rem; border-radius: 2.4rem 0.6rem 2.4rem 0.6rem;
+    background: linear-gradient(160deg, #17604a, #0c352b); border: 1px solid rgba(141, 227, 176, 0.35);
     margin-bottom: 4rem;
 }
 .ucard.low { margin-bottom: 0; margin-top: 4rem; }
-.ucard .idx { display: block; font-size: 3rem; font-weight: 900; color: var(--aqua); opacity: 0.6; transform: translateZ(40px); }
-.ucard h3 { font-size: 1.8rem; margin: 0.6rem 0 0.8rem; color: var(--aqua); transform: translateZ(60px); }
-.ucard p { transform: translateZ(20px); }
+.ucard .idx { display: block; font-family: var(--serif); font-size: 3.4rem; font-style: italic; color: var(--aqua); opacity: 0.7; }
+.ucard h3 { font-size: 1.8rem; margin: 0.6rem 0 0.8rem; color: var(--aqua); }
+.ucard .idx, .ucard h3, .ucard p, .dcard h3, .dval { transition: transform 0.25s; }
+/* Tiefe nur beim Darüberfahren, sonst bleibt der Text gestochen scharf */
+.ucard:hover .idx { transform: translateZ(40px); }
+.ucard:hover h3 { transform: translateZ(60px); }
+.ucard:hover p { transform: translateZ(20px); }
 
-/* ============ 9 Duell ============ */
-.duel { align-items: center; text-align: center; background: var(--sea); gap: 1rem; }
-.duel .lead { margin: 0 auto; }
+/* ============ Kapitel 8: Duell (sonnig) ============ */
+.duel {
+    align-items: center; text-align: center; gap: 1rem; color: #14202b;
+    background: radial-gradient(circle at 80% 10%, #fff3b8, transparent 45%), linear-gradient(135deg, #ffd166, #ffb36b);
+}
+.duel .chap { color: #7a3b00; }
+.duel .lead { margin: 0 auto; opacity: 1; }
+.duel .small { opacity: 0.8; }
 .duel-row { display: flex; align-items: center; gap: 2rem; margin: 1.2rem 0; }
-.dcard { width: min(20rem, 36vw); padding: 1.6rem; border-radius: 1.5rem; background: linear-gradient(160deg, #0f6c8e, var(--deep)); border: 1px solid rgba(95, 212, 214, 0.35); }
+.dcard {
+    position: relative; width: min(20rem, 36vw); padding: 1.6rem; border-radius: 1.5rem; text-align: center;
+    background: linear-gradient(160deg, #0f3a57, #071f33); color: var(--foam); border: 3px solid #14202b;
+    box-shadow: 0 1rem 2rem rgba(122, 59, 0, 0.3); cursor: pointer;
+}
+.dcard:hover:not(:disabled) { --sc: 1.05; box-shadow: 0 1.4rem 2.6rem rgba(122, 59, 0, 0.45); }
+.dcard:disabled { cursor: default; }
 .dcard small { opacity: 0.7; }
-.dcard h3 { font-size: 1.7rem; margin: 0.3rem 0 0.8rem; min-height: 3.6rem; transform: translateZ(40px); }
-.dval { font-size: 2.4rem; font-weight: 900; color: var(--aqua); transform: translateZ(60px); }
-.vs { font-size: 1.6rem; font-weight: 900; color: var(--aqua); }
-.duel-actions { display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; }
-.duel-stat { font-size: 1.1rem; min-height: 1.8rem; }
-#dMsg { margin-left: 0.6rem; color: var(--aqua); font-weight: 700; }
+.dcard h3 { font-size: 1.7rem; margin: 0.3rem 0 0.8rem; min-height: 3.6rem; display: flex; align-items: center; justify-content: center; }
+.dval { font-size: 2.4rem; font-weight: 900; color: #ffd166; }
+.dcard:hover h3 { transform: translateZ(40px); }
+.dcard:hover .dval { transform: translateZ(60px); }
+.dflag { display: block; visibility: hidden; margin-top: 0.6rem; font-weight: 800; font-size: 0.9rem; letter-spacing: 0.08em; text-transform: uppercase; color: #7be3a6; }
+.dcard.more { border-color: #2ed47a; box-shadow: 0 0 0 4px rgba(46, 212, 122, 0.35), 0 1rem 2rem rgba(0, 0, 0, 0.3); }
+.dcard.more .dflag { visibility: visible; }
+.dcard.wrong { border-color: #ff5a5a; box-shadow: 0 0 0 4px rgba(255, 90, 90, 0.35); }
+.vs { font-family: var(--serif); font-size: 2rem; font-weight: 700; font-style: italic; }
+.duel-stat { font-size: 1.1rem; min-height: 1.8rem; font-weight: 600; }
+#dMsg { margin-left: 0.6rem; font-weight: 800; }
 
-/* ============ 10 KI ============ */
-.ai { flex-direction: row; align-items: center; gap: 4vw; background: var(--foam); color: var(--deep); }
+/* ============ Kapitel 9: KI (hell, Raster) ============ */
+.ai {
+    --aqua: var(--sea); --on-acc: var(--foam);
+    flex-direction: row; align-items: center; gap: 4vw; color: var(--deep);
+    background-color: var(--foam);
+    background-image: linear-gradient(rgba(11, 79, 108, 0.07) 1px, transparent 1px), linear-gradient(90deg, rgba(11, 79, 108, 0.07) 1px, transparent 1px);
+    background-size: 40px 40px;
+}
 .ai .lead { margin: 1.2rem 0; opacity: 1; }
 .ai-text { flex: 0 0 auto; width: min(34rem, 38vw); }
 .leak-box { flex: 1; display: flex; gap: 2rem; align-items: center; }
-.leak-box svg { flex: 0 0 auto; width: min(50%, 68vh); height: auto; background: #fff; border-radius: 1.2rem; border: 2px solid #b7d2da; }
+.leak-box svg { flex: 0 0 auto; width: min(50%, 68vh); height: auto; background: #fff; border-radius: 1.2rem; border: 2px solid #b7d2da; box-shadow: 0 1rem 2.4rem rgba(11, 79, 108, 0.15); }
 .leak-ui { flex: 1; max-width: 20rem; }
 .leak-ui > p { margin: 0.8rem 0; font-weight: 600; }
 .leak-actions { display: flex; gap: 0.6rem; flex-wrap: wrap; }
-.ai .btn { background: var(--sea); color: var(--foam); }
-.ai .btn.alt { background: transparent; color: var(--deep); }
 .loss span { font-weight: 700; font-size: 0.9rem; }
 .loss-track { height: 0.8rem; border-radius: 1rem; background: #cfe3e8; overflow: hidden; margin-top: 0.3rem; }
 .loss-track i { display: block; height: 100%; width: 100%; background: #e5534b; transition: width 0.4s; }
@@ -334,15 +437,19 @@ a:focus-visible, input:focus-visible, button:focus-visible, [tabindex]:focus-vis
 #pipes.scanning .scanbar { opacity: 1; animation: scan 1.8s linear forwards; }
 @keyframes scan { from { transform: translateX(0); } to { transform: translateX(640px); } }
 
-/* ============ 11 Tipps / Würfel ============ */
-.tipps { flex-direction: row; align-items: center; gap: 4vw; background: var(--deep); }
+/* ============ Kapitel 10: Tipps (Dämmerung) ============ */
+.tipps {
+    --aqua: #ffa68a;
+    flex-direction: row; align-items: center; gap: 4vw;
+    background: radial-gradient(circle at 72% 40%, #3b2358, transparent 55%), linear-gradient(135deg, #0b1f3a, #1a1840 70%, #2a1b4d);
+}
 .tipps-text { flex: 0 0 auto; width: min(30rem, 40vw); }
 .tipps-text .lead { margin: 1.2rem 0; }
 .cube-scene { flex: 1; height: 100%; display: grid; place-items: center; perspective: 1300px; cursor: grab; touch-action: pan-y; }
 .cube { --s: min(22rem, 52vh); width: var(--s); height: var(--s); position: relative; transform-style: preserve-3d; }
 .cface {
     position: absolute; inset: 0; padding: 1.6rem; display: flex; flex-direction: column; justify-content: center;
-    background: linear-gradient(160deg, rgba(15, 108, 142, 0.95), rgba(7, 43, 64, 0.95));
+    background: linear-gradient(160deg, rgba(70, 36, 90, 0.96), rgba(20, 16, 54, 0.96));
     border: 2px solid var(--aqua); border-radius: 0.6rem;
     backface-visibility: hidden; -webkit-backface-visibility: hidden;
 }
@@ -355,36 +462,47 @@ a:focus-visible, input:focus-visible, button:focus-visible, [tabindex]:focus-vis
 .cface.f5 { transform: rotateX(90deg) translateZ(calc(var(--s) / 2)); }
 .cface.f6 { transform: rotateX(-90deg) translateZ(calc(var(--s) / 2)); }
 
-/* ============ 12 Finale ============ */
-.finale { flex-direction: row; align-items: center; gap: 5vw; background: linear-gradient(to bottom, var(--deep), #0b4f6c 70%, #1b8aa0); }
+/* ============ Epilog (Sonnenaufgang) ============ */
+.finale {
+    flex-direction: row; align-items: center; gap: 5vw;
+    background: radial-gradient(circle at 85% 10%, rgba(255, 214, 140, 0.35), transparent 45%), linear-gradient(120deg, #0b2f4a, #167c94 70%, #3fb7b8);
+}
 .finale-main { flex: 0 0 auto; width: min(40rem, 50vw); }
 .finale .lead { margin: 1.2rem 0 1.8rem; }
 .finale-actions { display: flex; gap: 0.8rem; flex-wrap: wrap; }
 .secret { margin-top: 1.6rem; padding: 1rem 1.2rem; border-radius: 1rem; background: rgba(95, 212, 214, 0.2); border: 1px dashed var(--aqua); opacity: 0.12; filter: blur(5px); transition: opacity 0.8s, filter 0.8s; }
 body.all .secret { opacity: 1; filter: none; }
-.foot { margin-top: 2rem; opacity: 0.75; font-size: 0.95rem; }
+.foot { margin-top: 2rem; opacity: 0.8; font-size: 0.95rem; }
 .finale-coll { flex: 1; max-width: 36rem; }
 .finale-coll h3 { font-size: 1.8rem; margin-bottom: 0.4rem; }
 .collection { list-style: none; margin-top: 1rem; display: grid; gap: 0.5rem; }
 .collection li { padding: 0.55rem 0.9rem; border-radius: 0.8rem; background: rgba(3, 26, 43, 0.45); font-size: 0.92rem; line-height: 1.4; }
-.collection li.got { background: rgba(95, 212, 214, 0.25); }
-.collection li.miss { opacity: 0.55; }
+.collection li.got { background: rgba(255, 255, 255, 0.2); }
+.collection li.miss { opacity: 0.6; }
 
-/* ============ Mobil ============ */
+/* ============ Mobil / klein ============ */
+@media (max-width: 75rem) {
+    .topbar nav { gap: 0.8rem; }
+    .topbar nav a { font-size: 0.8rem; }
+}
 @media (max-width: 48rem) {
     .topbar nav { display: none; }
     .panel { padding: 5rem 5vw 2rem; }
+    .panel.ohne { padding: 0; }
     h2 { font-size: clamp(1.8rem, 8vw, 2.6rem); }
     .lead { font-size: 1rem; }
     .hero, .story, .erde, .spiel, .kreis, .ai, .tipps, .finale { flex-direction: column; justify-content: center; align-items: flex-start; gap: 1rem; }
     .hero h1 { font-size: clamp(2.6rem, 12vw, 4rem); margin-bottom: 1rem; }
     .hero-p { font-size: 1rem; }
     .mol-box { width: 70%; align-self: center; }
-    .ohne-ui { max-width: 92vw; left: 4vw; top: 4.4rem; padding: 0.8rem 1rem; }
+    .bridge { width: calc(var(--vw) * 100); }
+    .ohne-ui { max-width: 92vw; left: 4vw; top: 4.2rem; padding: 0.8rem 1rem; }
     .ohne-p { display: none; }
-    .stage { min-height: 4.6rem; font-size: 0.85rem; }
+    .ohne-ui .chap { display: none; }
+    .stage { min-height: 4.6rem; font-size: 0.8rem; }
     .lm-info { display: none; }
     .scene svg { height: 48%; }
+    .ohne .next { font-size: 0.85rem; bottom: 3.6rem; }
     .story-right { width: 100%; }
     .story-text { min-height: 9rem; font-size: 1.05rem; }
     .globe-box { width: min(46vh, 80vw); align-self: center; }
@@ -398,7 +516,7 @@ body.all .secret { opacity: 1; filter: none; }
     .cycle-box { width: 100%; }
     .cycle-p { min-height: 5rem; font-size: 1rem; }
     .duel-row { gap: 0.6rem; }
-    .dcard { width: 38vw; padding: 1rem; }
+    .dcard { width: 40vw; padding: 1rem; }
     .dcard h3 { font-size: 1.1rem; min-height: 2.8rem; }
     .dval { font-size: 1.5rem; }
     .ai-text { width: 100%; }
@@ -408,9 +526,11 @@ body.all .secret { opacity: 1; filter: none; }
     .leak-msg { min-height: 3rem; font-size: 0.9rem; }
     .tipps-text, .finale-main { width: 100%; }
     .collection li { font-size: 0.8rem; padding: 0.35rem 0.7rem; }
+    .chapNow { display: none; }
+    .dock { bottom: 0.6rem; left: 0.6rem; }
     .hud { bottom: 0.6rem; right: 0.6rem; }
 }
 @media (prefers-reduced-motion: reduce) {
     .js .rv { opacity: 1; transform: none; transition: none; }
-    .bubbles span, .arrow, .flow, .flowline, .rays, .puff, .waves, .dusts span { animation: none; }
+    .bubbles span, .arrow, .flow, .flowline, .rays, .puff, .waves, .dusts span, .hero::before { animation: none; }
 }
