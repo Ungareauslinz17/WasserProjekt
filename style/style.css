@@ -193,7 +193,9 @@ a:focus-visible, input:focus-visible, button:focus-visible, [tabindex]:focus-vis
     border: 1px solid rgba(232, 246, 247, 0.18);
 }
 .ohne-ui { left: 4vw; max-width: 30rem; }
-.ohne-ui h2 { font-size: clamp(1.8rem, 3.2vw, 2.8rem); margin-bottom: 0.4rem; }
+.ohne-ui h2 { font-size: clamp(1.8rem, 3.2vw, 2.8rem); margin-bottom: 0.6rem; }
+.ohne-ui .chips { gap: 0.4rem; margin-bottom: 0.8rem; }
+.ohne-ui .chip { padding: 0.25rem 1rem; }
 .ohne-p { font-size: 0.95rem; opacity: 0.85; margin-bottom: 0.8rem; }
 .slider-label { display: block; font-weight: 700; margin-bottom: 0.3rem; }
 .ohne-ui input[type=range] { width: 100%; accent-color: var(--aqua); }

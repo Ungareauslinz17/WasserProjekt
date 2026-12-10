@@ -243,36 +243,93 @@ $$('.flip').forEach(el => {
     })(0);
 })();
 
-/* ================= Linz ohne Wasser ================= */
-(function linz() {
+/* ================= Welt ohne Wasser: Linz, Tokio, Paris ================= */
+(function stadt() {
     const scene = $('#scene'); if (!scene) return;
-    const slider = $('#days'), out = $('#daysOut'), stage = $('#stageText'), city = $('#city'), info = $('#lmInfo');
+    const slider = $('#days'), out = $('#daysOut'), stage = $('#stageText'), info = $('#lmInfo');
+    const intro = $('#ohnePText'), svg = $('svg', scene);
+    const tabs = $$('#cityTabs [data-city]'), groups = $$('.cg', scene);
+    const up = s => s.charAt(0).toUpperCase() + s.slice(1);
+
+    // Skylines: fester Startwert, damit sie bei jedem Laden gleich aussehen
     let seed = 7;
     const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-    let x = 440, html = '';
-    while (x < 1040) {
-        const w = 20 + rnd() * 26, h = 40 + rnd() * 65;
-        html += `<rect class="bld" x="${x.toFixed(1)}" y="${(420 - h).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}"/>`;
-        x += w + 2 + rnd() * 3;
+    function skyline(sel, s, x0, x1, make) {
+        const el = $(sel); if (!el) return;
+        seed = s;
+        let x = x0, html = '';
+        while (x < x1) { const b = make(x); html += b.html; x += b.w + 2 + rnd() * 3; }
+        el.innerHTML = html;
     }
-    city.innerHTML = html;
+    skyline('#city', 7, 440, 1040, x => {
+        const w = 20 + rnd() * 26, h = 40 + rnd() * 65;
+        return { w, html: `<rect class="bld" x="${x.toFixed(1)}" y="${(420 - h).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}"/>` };
+    });
+    skyline('#cityT', 11, 330, 1150, x => {
+        const w = 14 + rnd() * 20, tall = rnd() < 0.3, h = 45 + rnd() * (tall ? 120 : 65), y = 420 - h;
+        let html = `<rect class="bld" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}"/>`;
+        if (h > 110) html += `<rect class="bld" x="${(x + w / 2 - 1).toFixed(1)}" y="${(y - 14).toFixed(1)}" width="2" height="14"/>`;
+        return { w, html };
+    });
+    skyline('#cityP', 23, 0, 1200, x => {
+        const w = 30 + rnd() * 22, h = 38 + rnd() * 26, y = 420 - h;
+        return {
+            w,
+            html: `<rect style="fill:var(--wall)" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}"/>` +
+                `<rect style="fill:#5c6975" x="${(x + 2).toFixed(1)}" y="${(y - 7).toFixed(1)}" width="${(w - 4).toFixed(1)}" height="7"/>` +
+                `<rect fill="rgba(0,0,0,.13)" x="${(x + 4).toFixed(1)}" y="${(y + h * 0.4).toFixed(1)}" width="${(w - 8).toFixed(1)}" height="3"/>`
+        };
+    });
 
+    const CITIES = {
+        linz: {
+            name: 'Linz', riv: 'die Donau', label: 'Stilisierte Skyline von Linz an der Donau',
+            intro: 'Gedankenexperiment: Wie sähe Linz aus, wenn das Wasser verschwindet? Zieh den Regler.',
+            hint: 'Pöstlingberg, Dom, Brücke, Lentos, Ars Electronica Center und das Stahlwerk verraten dir, was Wasser für Linz bedeutet.',
+            t14: 'Tag 14: Fabriken und Kraftwerke stehen still, denn sie brauchen Wasser zum Kühlen. Die Stadt leert sich.'
+        },
+        tokyo: {
+            name: 'Tokio', riv: 'der Sumida', label: 'Stilisierte Skyline von Tokio mit Fuji, Tokyo Tower und Skytree',
+            intro: 'Gedankenexperiment: Wie sähe Tokio, eine der größten Städte der Welt, ohne Wasser aus? Zieh den Regler.',
+            hint: 'Fuji, Tokyo Tower, Skytree, die Pagode von Sensō-ji und die Rainbow Bridge erzählen, was Wasser für Tokio bedeutet.',
+            t14: 'Tag 14: Im Großraum Tokio leben mehr als 30 Millionen Menschen. Ohne Wasser stehen Züge, Fabriken und Kraftwerke still, und die Stadt leert sich.'
+        },
+        paris: {
+            name: 'Paris', riv: 'die Seine', label: 'Stilisierte Skyline von Paris mit Eiffelturm und Notre-Dame',
+            intro: 'Gedankenexperiment: Wie sähe Paris, die Stadt an der Seine, ohne Wasser aus? Zieh den Regler.',
+            hint: 'Eiffelturm, Notre-Dame, Arc de Triomphe, Louvre und die Seine-Brücken verraten dir, was Wasser für Paris bedeutet.',
+            t14: 'Tag 14: Im Großraum Paris leben über 12 Millionen Menschen. Metro, Fabriken und Kraftwerke stehen still, und die Stadt leert sich.'
+        }
+    };
     const STAGES = [
-        [0, 'Alles normal: Der Hahn läuft, die Donau fließt. Was passiert, wenn das Wasser verschwindet?'],
-        [1, 'Tag 1: Die Leitungen sind leer. Kein Kaffee, keine Dusche, keine Toilettenspülung. Getränkeregale leeren sich in Stunden.'],
-        [3, 'Tag 3: Ohne Trinkwasser hält ein Mensch nur etwa drei Tage durch. Krankenhäuser können nichts mehr sterilisieren, die Feuerwehr nichts mehr löschen.'],
-        [7, 'Tag 7: Felder und Gärten vertrocknen, Pflanzen welken. Höfe haben kein Wasser mehr für ihre Tiere.'],
-        [14, 'Tag 14: Fabriken und Kraftwerke stehen still, denn sie brauchen Wasser zum Kühlen. Die Stadt leert sich.'],
-        [21, 'Tag 21: Die Donau ist ein Bett aus rissigem Boden. Die Bäume sind kahl, Staub liegt in den Gassen.'],
-        [30, 'Tag 30: Stille. Das ist ein Gedankenspiel, aber für Menschen in Dürregebieten ist Wassermangel schon heute Alltag.']
+        [0, c => `Alles normal in ${c.name}: Der Hahn läuft, ${c.riv} fließt. Was passiert, wenn das Wasser verschwindet?`],
+        [1, () => 'Tag 1: Die Leitungen sind leer. Kein Kaffee, keine Dusche, keine Toilettenspülung. Getränkeregale leeren sich in Stunden.'],
+        [3, () => 'Tag 3: Ohne Trinkwasser hält ein Mensch nur etwa drei Tage durch. Krankenhäuser können nichts mehr sterilisieren, die Feuerwehr nichts mehr löschen.'],
+        [7, () => 'Tag 7: Felder und Gärten vertrocknen, Pflanzen welken. Höfe haben kein Wasser mehr für ihre Tiere.'],
+        [14, c => c.t14],
+        [21, c => `Tag 21: ${up(c.riv)} ist ein Bett aus rissigem Boden. Die Bäume sind kahl, Staub liegt in den Gassen.`],
+        [30, () => 'Tag 30: Stille. Das ist ein Gedankenspiel, aber für Menschen in Dürregebieten ist Wassermangel schon heute Alltag.']
     ];
     const LM = {
+        // Linz
         post: ['Pöstlingbergkirche', 'Die Wallfahrtsbasilika thront auf dem Pöstlingberg und ist ein Wahrzeichen von Linz.', 'Der grüne Hang davor wird braun und staubig.'],
         dom: ['Neuer Dom', 'Mit Platz für rund 20.000 Menschen ist er die größte Kirche Österreichs.', 'Rund um den Dom ist es still: kein Brunnen, kein Café, kein Markt.'],
         lentos: ['Lentos Kunstmuseum', 'Das Museum liegt direkt an der Donau.', 'Statt Wasser sieht es jetzt auf rissigen Schlamm.'],
         ars: ['Ars Electronica Center', 'Das „Museum der Zukunft“ leuchtet abends in wechselnden Farben.', 'Auch Computer brauchen Wasser: Rechenzentren und Kraftwerke werden damit gekühlt. Das Licht erlischt.'],
         bruecke: ['Nibelungenbrücke', 'Sie verbindet die Linzer Innenstadt mit Urfahr.', 'Sie führt jetzt über ein leeres Flussbett.'],
-        voest: ['voestalpine-Stahlwerk', 'Stahlproduktion braucht große Mengen Wasser, vor allem zum Kühlen.', 'Die Schlote rauchen nicht mehr: Ohne Kühlwasser steht die Produktion still.']
+        voest: ['voestalpine-Stahlwerk', 'Stahlproduktion braucht große Mengen Wasser, vor allem zum Kühlen.', 'Die Schlote rauchen nicht mehr: Ohne Kühlwasser steht die Produktion still.'],
+        // Tokio
+        fuji: ['Fuji', 'Mit 3.776 Metern ist der Fuji der höchste Berg Japans. Schmelzwasser und Regen speisen Quellen und Seen an seinem Fuß.', 'Der Schnee auf dem Gipfel ist weg. Ohne Schmelzwasser versiegen die Quellen am Fuß des Bergs.'],
+        ttower: ['Tokyo Tower', 'Der 333 Meter hohe Turm wurde 1958 eröffnet. Er ist dem Eiffelturm nachempfunden und etwas höher als dieser.', 'Wo sonst Menschenmassen unter dem Turm flanieren, ist es still. Ohne Wasser kann in der Stadt kaum noch jemand arbeiten.'],
+        skytree: ['Tokyo Skytree', 'Mit 634 Metern ist er der höchste Fernsehturm der Welt.', 'Der Fluss zu seinen Füßen ist ausgetrocknet. Der Turm ragt über ein leeres Flussbett.'],
+        senso: ['Sensō-ji', 'Der älteste Tempel Tokios steht im Stadtteil Asakusa. Besucher reinigen sich vor dem Eintreten mit Wasser, ein altes Ritual.', 'Das Wasserbecken am Eingang ist leer. Das Ritual der Reinigung ist nicht mehr möglich.'],
+        rainbow: ['Rainbow Bridge', 'Die Hängebrücke über die Bucht von Tokio verbindet Shibaura mit der Insel Odaiba und wird nachts beleuchtet.', 'Unter der Brücke liegt nun trockener Meeresboden.'],
+        // Paris
+        eiffel: ['Eiffelturm', 'Der etwa 330 Meter hohe Turm wurde 1889 für die Weltausstellung gebaut und steht direkt an der Seine.', 'Zu seinen Füßen liegt nur noch ein trockenes Flussbett. Die Touristen bleiben weg.'],
+        notre: ['Notre-Dame', 'Die gotische Kathedrale steht auf der Île de la Cité mitten in der Seine. Nach dem Brand 2019 wurde sie wieder aufgebaut.', 'Die Insel liegt auf trockenem Grund. Ohne Wasser wäre ein Brand wie 2019 kaum zu löschen.'],
+        arc: ['Arc de Triomphe', 'Der Triumphbogen ist rund 50 Meter hoch. Napoleon gab ihn 1806 in Auftrag, 1836 war er fertig. Zwölf Straßen laufen sternförmig auf ihn zu.', 'Der Kreisverkehr ist leer, die Stadt wirkt wie ausgestorben.'],
+        louvre: ['Louvre', 'Das meistbesuchte Museum der Welt. Die Glaspyramide im Hof wurde 1989 eröffnet.', 'Die Wasserbecken rund um die Pyramide sind leer, und auch das größte Museum braucht Wasser für Klimaanlage und Brandschutz.'],
+        pont: ['Pariser Brücken', 'Mehr als 30 Brücken queren die Seine in Paris.', 'Unter ihnen liegt trockener Boden. Die Ausflugsschiffe kommen nicht mehr durch.']
     };
     const COLORS = {
         sky1: [[42, 127, 176], [96, 52, 22]], sky2: [[191, 233, 239], [222, 160, 92]],
@@ -280,16 +337,20 @@ $$('.flip').forEach(el => {
         grass: [[72, 150, 86], [133, 96, 58]], leaf: [[56, 140, 70], [120, 86, 50]],
         bed: [[60, 78, 70], [100, 72, 48]], wall: [[236, 226, 205], [205, 180, 145]],
         wall2: [[176, 182, 188], [150, 128, 104]], bld: [[124, 140, 150], [116, 90, 66]],
-        sunc: [[255, 244, 176], [255, 140, 50]]
+        sunc: [[255, 244, 176], [255, 140, 50]], fuji: [[96, 112, 160], [128, 96, 72]]
     };
-    let curLM = null, dry = 0;
-    function showLM() {
-        if (!curLM) return;
-        const d = LM[curLM];
+    let city = 'linz', curLM = null, dry = 0;
+
+    function setInfo(title, text, dryNote) {
         info.innerHTML = '';
-        const t = document.createElement('strong'); t.textContent = d[0]; info.appendChild(t);
-        const a = document.createElement('span'); a.textContent = d[1]; info.appendChild(a);
-        if (dry > 0.5) { const b = document.createElement('span'); b.className = 'dry'; b.textContent = d[2]; info.appendChild(b); }
+        const t = document.createElement('strong'); t.textContent = title; info.appendChild(t);
+        const a = document.createElement('span'); a.textContent = text; info.appendChild(a);
+        if (dryNote) { const b = document.createElement('span'); b.className = 'dry'; b.textContent = dryNote; info.appendChild(b); }
+    }
+    function showLM() {
+        if (!curLM) { setInfo('Tippe auf Wahrzeichen', CITIES[city].hint); return; }
+        const d = LM[curLM];
+        setInfo(d[0], d[1], dry > 0.5 ? d[2] : '');
     }
     function update() {
         const d = +slider.value;
@@ -297,7 +358,7 @@ $$('.flip').forEach(el => {
         out.textContent = d === 0 ? 'Heute' : (d === 1 ? '1 Tag' : d + ' Tagen');
         let s = STAGES[0];
         STAGES.forEach(st => { if (d >= st[0]) s = st; });
-        stage.textContent = s[1];
+        stage.textContent = s[1](CITIES[city]);
         scene.style.setProperty('--dry', dry.toFixed(3));
         scene.style.setProperty('--glow', clamp(1 - dry * 2).toFixed(3));
         scene.style.setProperty('--smoke', clamp(1 - dry * 1.6).toFixed(3));
@@ -306,13 +367,26 @@ $$('.flip').forEach(el => {
         });
         showLM();
     }
+    function setCity(id) {
+        city = id; curLM = null;
+        groups.forEach(g => { g.style.display = g.dataset.city === id ? '' : 'none'; });
+        tabs.forEach(t => {
+            const on = t.dataset.city === id;
+            t.classList.toggle('on', on);
+            t.setAttribute('aria-pressed', on);
+        });
+        svg.setAttribute('aria-label', CITIES[id].label);
+        intro.textContent = CITIES[id].intro;
+        update();
+    }
+    tabs.forEach(t => t.addEventListener('click', () => setCity(t.dataset.city)));
     slider.addEventListener('input', update);
     $$('.lm', scene).forEach(g => {
         const pick = () => { curLM = g.dataset.lm; showLM(); };
         g.addEventListener('click', pick);
         g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } });
     });
-    update();
+    setCity('linz');
 })();
 
 /* ================= Bedeutung (Chips) ================= */
